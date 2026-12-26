@@ -18,3 +18,5 @@ fuks() {
     code "${next_geo_file}" /tmp/geometry.tex;
 }
 ```
+
+NE geometry: seen but not revealed by Gauss, and developed in all its glory by Bolyai and Lobachevsky.
