@@ -1,0 +1,86 @@
+%
+
+\section{Afiniczne} % lang-pl
+\section{Trasformazioni affini} % lang-it
+
+Zaczniemy od geometrii rzutowej, bo to z niej wywodzi się najważniejsze twierdzenie tej sekcji. % lang-pl
+Według Artstein-Avidan, Slomki \cite[podrozdz. 5.1]{artstein_avidan_slomka_2017} najwcześniejsza jego wersja, dla rzeczywistej płaszczyzny rzutowej, pochodzi od Karla von Staudta \cite{staudt_1847} z 1847 roku. % lang-pl
+Dziś lepiej znamy taką: % lang-pl
+Cominciamo dalla geometria proiettiva, perché da essa deriva il teorema più importante di questa sezione. % lang-it
+Secondo Artstein-Avidan e Slomka \cite[sez.~5.1]{artstein_avidan_slomka_2017} la sua versione più antica, per il piano proiettivo reale, risale a Karl von Staudt \cite{staudt_1847} nel 1847. % lang-it
+Oggi è più nota la seguente: % lang-it
+\index[persons]{Staudt@von Staudt, Karl}%
+
+\begin{theorem}
+[podstawowe twierdzenie geometrii rzutowej] % lang-pl
+[teorema fondamentale della geometria proiettiva] % lang-it
+\label{podstawowe_twierdzenie_geometrii_rzutowej}%
+\index{twierdzenie!podstawowe geometrii rzutowej}% % lang-pl
+\index{teorema!fondamentale della geometria proiettiva}% % lang-it
+    Niech $n \ge 2$, zaś $f \colon \mathbb{RP}^n \to \mathbb{RP}^n$ będzie bijekcją, która przeprowadza każde trzy punkty współliniowe na punkty współliniowe. % lang-pl
+    Wtedy $f$ jest przekształceniem rzutowym. % lang-pl
+    Sia $n \ge 2$ e sia $f \colon \mathbb{RP}^n \to \mathbb{RP}^n$ una biiezione che manda ogni terna di punti allineati in punti allineati. % lang-it
+    Allora $f$ è una trasformazione proiettiva. % lang-it
+\end{theorem}
+% Artstein-Avidan, Slomka piszą w twierdzeniu 5.1 "n >= 3", ale wyprowadzają je z twierdzenia 5.8, gdzie n >= 3 to wymiar przestrzeni liniowej, a nie rzutowej.
+
+Wynika stąd wersja afiniczna, być może bardziej znana: % lang-pl
+Ne segue la versione affine, forse ancora più nota: % lang-it
+
+\begin{theorem}
+[podstawowe twierdzenie geometrii afinicznej] % lang-pl
+[teorema fondamentale della geometria affine] % lang-it
+\label{podstawowe_twierdzenie_geometrii_afinicznej}%
+\index{twierdzenie!podstawowe geometrii afinicznej}% % lang-pl
+\index{teorema!fondamentale della geometria affine}% % lang-it
+    Niech $n \ge 2$, zaś $f \colon \mathbb R^n \to \mathbb R^n$ będzie bijekcją, która przeprowadza każde trzy punkty współliniowe na punkty współliniowe. % lang-pl
+    Wtedy $f$ jest przekształceniem afinicznym. % lang-pl
+    Sia $n \ge 2$ e sia $f \colon \mathbb R^n \to \mathbb R^n$ una biiezione che manda ogni terna di punti allineati in punti allineati. % lang-it
+    Allora $f$ è una trasformazione affine. % lang-it
+\end{theorem}
+
+Odwzorowanie $f$ nie musi być surjekcją: wystarczy, że jest różnowartościowe i przeprowadza każdą prostą na (całą) prostą \cite[podrozdz. 5.2]{artstein_avidan_slomka_2017}. % lang-pl
+Taką wersję, z dodatkowym założeniem, że obrazy prostych równoległych są równoległe, podają z dowodem Lampa-Baczyńska, Szczawińska, Szpond \cite[s.~158]{lampa_baczynska_2022}. % lang-pl
+Non è necessario che $f$ sia suriettiva: basta che sia iniettiva e mandi ogni retta su una retta (intera) \cite[sez.~5.2]{artstein_avidan_slomka_2017}. % lang-it
+Questa versione, con l'ipotesi aggiuntiva che le immagini di rette parallele siano parallele, è riportata con dimostrazione da Lampa-Baczyńska, Szczawińska e Szpond \cite[p.~158]{lampa_baczynska_2022}. % lang-it
+
+W 1873 roku Felix Klein wytknie von Staudtowi lukę: dowód milcząco korzysta z ciągłości. % lang-pl
+Gaston Darboux \cite{darboux_1880} załata ją w 1880 roku: jedyną bijekcją $\varphi \colon \mathbb R \to \mathbb R$, która zachowuje dodawanie i mnożenie, jest identyczność, dlatego ciągłości nie trzeba zakładać. % lang-pl
+Losy dowodu w latach 1847--1900 opisze Voelke \cite{voelke_2008}. % lang-pl
+Nel 1873 Felix Klein segnalerà una lacuna in von Staudt: la dimostrazione usa tacitamente la continuità. % lang-it
+Gaston Darboux \cite{darboux_1880} la colmerà nel 1880: l'unica biiezione $\varphi \colon \mathbb R \to \mathbb R$ che conserva l'addizione e la moltiplicazione è l'identità, perciò non occorre supporre la continuità. % lang-it
+Le vicende della dimostrazione negli anni 1847--1900 saranno descritte da Voelke \cite{voelke_2008}. % lang-it
+\index[persons]{Klein, Felix}%
+\index[persons]{Darboux, Gaston}%
+% Luka u von Staudta: https://mathshistory.st-andrews.ac.uk/Biographies/Von_Staudt/
+
+Sancho de Salas \cite[s. 221, 222]{sancho_2023} podsumuje w 2023 roku odkrycia swoich poprzedników i przypisze pierwszy dowód wersji afinicznej Erichowi Kamkemu \cite{kamke_1927}. % lang-pl
+Sam Kamke \cite[s. 145--147]{kamke_1927} naszkicuje w 1927 roku dowód dla płaszczyzny rzeczywistej, ale uzna ten wynik za znany, a kluczowy krok przypisze Darboux; właściwym tematem jego pracy będzie przypadek zespolony. % lang-pl
+Sancho de Salas \cite[pp.~221, 222]{sancho_2023} riassumerà nel 2023 le scoperte dei suoi predecessori e attribuirà la prima dimostrazione della versione affine a Erich Kamke \cite{kamke_1927}. % lang-it
+Lo stesso Kamke \cite[pp.~145--147]{kamke_1927} abbozzerà nel 1927 la dimostrazione per il piano reale, ma considererà il risultato già noto e attribuirà il passo decisivo a Darboux; il vero tema del suo lavoro sarà il caso complesso. % lang-it
+\index[persons]{Kamke, Erich}%
+\index[persons]{Sancho de Salas, J. B.}%
+
+Liczby rzeczywiste można zastąpić pierścieniami z dzieleniem: % lang-pl
+I numeri reali si possono sostituire con corpi, anche non commutativi: % lang-it
+
+\begin{theorem}
+\index{kolineacja}% % lang-pl
+\index{przekształcenie!półafiniczne}% % lang-pl
+\index{collineazione}% % lang-it
+\index{trasformazione!semiaffine}% % lang-it
+    Niech $A$, $A'$ będą przestrzeniami afinicznymi wymiaru co najmniej $2$ nad pierścieniami z dzieleniem $K$, $K'$, które mają więcej niż dwa elementy. % lang-pl
+    Wtedy bijekcja $f \colon A \to A'$ jest kolineacją (czyli przeprowadza każdą prostą na prostą) wtedy i tylko wtedy, gdy jest przekształceniem półafinicznym (czyli ma postać $f(p + v) = f(p) + \lambda(v)$, gdzie $\lambda$ jest addytywne i spełnia $\lambda(av) = \sigma(a) \lambda(v)$ dla pewnego izomorfizmu $\sigma \colon K \to K'$). % lang-pl
+    Siano $A$, $A'$ spazi affini di dimensione almeno $2$ sui corpi (anche non commutativi) $K$, $K'$, con più di due elementi. % lang-it
+    Allora una biiezione $f \colon A \to A'$ è una collineazione (cioè manda ogni retta su una retta) se e solo se è una trasformazione semiaffine (cioè ha la forma $f(p + v) = f(p) + \lambda(v)$, dove $\lambda$ è additiva e soddisfa $\lambda(av) = \sigma(a) \lambda(v)$ per un certo isomorfismo $\sigma \colon K \to K'$). % lang-it
+\end{theorem}
+
+Dowód podaje Sancho de Salas \cite[s. 234]{sancho_2023}. % lang-pl
+Dla $K = K' = \mathbb R$ jedynym izomorfizmem $\sigma$ jest identyczność, więc przedrostek ,,pół'' można pominąć. % lang-pl
+W tej samej pracy znajdzie się też mało znane uogólnienie na odwzorowania, które nie muszą być bijekcjami; pochodzi ono od W. Zicka \cite{zick_1981}. % lang-pl
+La dimostrazione si trova in Sancho de Salas \cite[p.~234]{sancho_2023}. % lang-it
+Per $K = K' = \mathbb R$ l'unico isomorfismo $\sigma$ è l'identità, quindi il prefisso ``semi'' si può omettere. % lang-it
+Lo stesso articolo contiene anche una generalizzazione poco nota ad applicazioni non necessariamente biiettive, dovuta a W. Zick \cite{zick_1981}. % lang-it
+\index[persons]{Zick, W.}%
+
+%
