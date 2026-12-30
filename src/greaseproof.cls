@@ -2,6 +2,18 @@
 \ProvidesClass{greaseproof}[2024/08/28]
 \LoadClass{book}
 
+\RequirePackage[
+	paperwidth=6.125in,
+	paperheight=9.25in,
+	left=0.6in,
+	right=0.6in,
+	top=0.8in,
+	bottom=0.8in,
+	twoside,
+	% showframe,
+	headsep=0.2in,
+]{geometry}
+
 \RequirePackage{graphicx}
 \graphicspath{{images/}}
 \RequirePackage{tikz}
