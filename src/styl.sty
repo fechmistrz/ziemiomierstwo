@@ -13,7 +13,7 @@
 \ifszary
     \definecolor{zielen}{cmyk}{0, 0, 0, .68}
 \else
-    \definecolor{zielen}{cmyk}{.84, .24, .78, .30}
+    \definecolor{zielen}{cmyk}{.75, 0, .65, .48}
 \fi
 % Drawings may ask for red or blue, but they print in the second ink.
 \colorlet{red}{zielen}
@@ -140,9 +140,9 @@
 % \tytulzpodtytulem{title command}{subtitle font}{Title: subtitle}: what follows
 % the colon goes to a line of its own.
 % No title is left alone at the bottom of a page.
-\newcommand{\sectionbreak}{\Needspace{7\baselineskip}}
-\newcommand{\subsectionbreak}{\Needspace{6\baselineskip}}
-\newcommand{\subsubsectionbreak}{\Needspace{5\baselineskip}}
+\newcommand{\sectionbreak}{\Needspace*{7\baselineskip}}
+\newcommand{\subsectionbreak}{\Needspace*{6\baselineskip}}
+\newcommand{\subsubsectionbreak}{\Needspace*{5\baselineskip}}
 \def\rozetnijtytul#1:#2:#3\@nil{\def\glowny{#1}\def\podtytul{#2}}
 \newcommand{\tytulzpodtytulem}[3]{%
     \rozetnijtytul#3::\@nil
@@ -187,6 +187,19 @@
 \AtBeginDocument{\medmuskip=4mu plus 2mu minus 1.5mu\relax}
 \clubpenalty=9000
 \widowpenalty=9000
+% A list, a centered drawing or a proof stays on the page of the line before it.
+\@beginparpenalty=\@M
+% A line that ends with a colon stays on the page of what it announces. A box
+% learns it from \styl@pozapowiedzi and then behaves as it does below a title.
+\directlua{styl.zapowiedzi()}
+\newcommand{\styl@pozapowiedzi}{%
+    \ifhmode\par\fi
+    \ifnum\directlua{styl.czyzapowiedz()}=1
+        \styl@nobreak@tak
+        \addvspace{9pt plus 3pt minus 2pt}%
+    \fi}
+\newcommand{\styl@nobreak@tak}{\let\if@nobreak\iftrue}
+\newcommand{\styl@nobreak@nie}{\let\if@nobreak\iffalse}
 % A formula in the text breaks at = rather than at + or -.
 \binoppenalty=3000
 % \powtarzajznaki: a formula broken at a sign repeats the sign on the next line.
@@ -236,9 +249,9 @@
         \begin{tikzpicture}[overlay, x=1pt, y=1pt]
             \pgfmathsetmacro{\gora}{-.8*72.27 - (\ktorarozeta - 1)*42.5}
             \ifodd\value{page}
-                \fill[zielen] (\paperwidth - 19pt, \gora) rectangle +(19pt, -36);
+                \fill[zielen] (\paperwidth - 24pt, \gora) rectangle +(24pt, -36);
             \else
-                \fill[zielen] (0, \gora) rectangle +(19pt, -36);
+                \fill[zielen] (0, \gora) rectangle +(24pt, -36);
             \fi
         \end{tikzpicture}%
     \fi}
@@ -325,16 +338,17 @@
     wypowiedz/.style={enhanced, breakable, lines before break=3, frame hidden, boxrule=0pt, boxsep=0pt,
         arc=0pt, outer arc=0pt, colback=white, parbox=false,
         left=10pt, right=0pt, top=1.5pt, bottom=1.5pt,
-        before upper={\let\footnote\odlozprzypis},
+        code={\styl@pozapowiedzi}, before nobreak={\nointerlineskip\lineskip\z@skip\noindent},
+        before upper={\styl@nobreak@nie\let\footnote\odlozprzypis},
         before skip=9pt plus 3pt minus 2pt, after={\podpudelkiem{9pt plus 3pt minus 2pt}}},
     wynik/.style={wypowiedz, borderline west={2.6pt}{0pt}{zielen}},
     % Labels in drawings sit on white: inside the box white has to mean its tint.
     glowny wynik/.style={wynik, breakable=false, colback=tlo, right=8pt, top=6pt, bottom=6pt,
-        before upper={\let\footnote\odlozprzypis\colorlet{white}{tlo}}},
+        before upper={\styl@nobreak@nie\let\footnote\odlozprzypis\colorlet{white}{tlo}}},
     okreslenie/.style={wypowiedz, borderline west={.8pt}{0pt}{zielen},
         borderline west={.8pt}{1.8pt}{zielen}},
     przyklad/.style={wypowiedz, borderline west={1.6pt}{0pt}{zielen, dotted}},
-    zadanie/.style={wypowiedz, left=0pt, top=8pt, bottom=1pt, fontupper=\small,
+    zadanie/.style={wypowiedz, left=0pt, top=8pt, bottom=1pt,
         overlay unbroken and first={
             \fill[zielen] (frame.north west) rectangle +(34pt, -2.4pt);}},
 }

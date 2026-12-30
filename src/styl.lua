@@ -4,7 +4,7 @@ styl = styl or {}
 -- Pages -----------------------------------------------------------------------
 -- A page is stretched to the full height only if its glue can take it. A page
 -- that would need more (a drawing or a box did not fit) is left short instead.
-styl.rozciagniecie = 1.25
+styl.rozciagniecie = 1.6
 function styl.dopelna()
     local klej = node.id("glue")
     local b = tex.box[255]
@@ -42,6 +42,28 @@ function styl.suma(kleje)
     local s = 0
     for _, k in ipairs(kleje) do s = s + k.stretch end
     return s
+end
+
+-- A line that ends with a colon announces what follows: no page ends after it.
+function styl.zapowiedzi()
+    local wiersz, glif = node.id("hlist"), node.id("glyph")
+    luatexbase.add_to_callback("post_linebreak_filter", function(head)
+        local ostatni = node.tail(head)
+        while ostatni and ostatni.id ~= wiersz do ostatni = ostatni.prev end
+        local znak = ostatni and node.tail(ostatni.head)
+        while znak and znak.id ~= glif do znak = znak.prev end
+        styl.pozapowiedzi = znak ~= nil and znak.char == 58
+        if styl.pozapowiedzi then
+            local kara = node.new("penalty")
+            kara.penalty = 10000
+            node.insert_after(head, node.tail(head), kara)
+        end
+        return head
+    end, "styl.zapowiedzi")
+end
+
+function styl.czyzapowiedz()
+    tex.sprint(styl.pozapowiedzi and "1" or "0")
 end
 
 -- Formulas in the text ----------------------------------------------------------
