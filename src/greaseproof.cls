@@ -1,6 +1,9 @@
 \NeedsTeXFormat{LaTeX2e}
-\ProvidesClass{greaseproof}[2024/08/28]
-\LoadClass{book}
+\ProvidesClass{greaseproof}[2026/12/30]
+% The class option szary prints the book in black only.
+\DeclareOption*{\PassOptionsToPackage{\CurrentOption}{styl}}
+\ProcessOptions\relax
+\LoadClass[11pt]{book}
 
 \RequirePackage[
 	paperwidth=6.125in,
@@ -14,69 +17,49 @@
 	headsep=0.2in,
 ]{geometry}
 
-\RequirePackage{graphicx}
-\graphicspath{{images/}}
-\RequirePackage{tikz}
-
-\RequirePackage{calc}
-\RequirePackage[toc]{appendix}
-
-\RequirePackage{float}
-
-\RequirePackage{fontspec}
-% Computer Modern with Greek and Cyrillic letters, which the default Latin Modern lacks.
-\setmainfont{cmun}[Extension=.otf, UprightFont=*rm, ItalicFont=*ti, BoldFont=*bx, BoldItalicFont=*bi]
 \RequirePackage[polish]{babel}
-
 \RequirePackage{polski}
+% Keep one-letter words off the ends of lines.
+\RequirePackage[defaults=false]{luavlna}
+\AtBeginDocument{\singlechars{polish}{AaIiOoUuWwZz}}
 
-\RequirePackage{amsmath}
-\RequirePackage{amssymb}
-\RequirePackage{amsthm}
+% The number of a chapter in words.
+\newcommand{\rozdzialslownie}[1]{Rozdział \ifcase#1\or pierwszy \or drugi \or trzeci \or czwarty \or piąty \or szósty \or siódmy \or ósmy \or dziewiąty \or dziesiąty \or jedenasty \or dwunasty \else #1\fi}
 
-\theoremstyle{plain}
+\RequirePackage{styl}
+% Polish typesetting: no line ends with "s." or "tw.", and a formula broken at
+% a sign repeats the sign on the next line (\powtorz does it by hand in displays).
+\poprawiajwiersze{s, tw, np, ok, św}
+\powtarzajznaki
+\hypersetup{pdflang=pl}
+\newcommand{\powtorz}[1]{#1}
+
 \newcounter{counter}
 \numberwithin{counter}{section}
+\theoremstyle{wynik}
+\newtheorem{theorem}[counter]{Twierdzenie}
+\newtheorem{proposition}[counter]{Fakt}
+\newtheorem{lemma}[counter]{Lemat}
+\newtheorem{corollary}[counter]{Wniosek}
 \newtheorem{conjecture}[counter]{Hipoteza}
+\newtheorem*{euclidelement}{Element Euklidesa}
+\theoremstyle{okreslenie}
+\newtheorem{definition}[counter]{Definicja}
+\newtheorem{axiom}[counter]{Aksjomat}
+\theoremstyle{zadanie}
+\newtheorem{problem}[counter]{Problem}
 \newtheorem{geoconstruction}[counter]{Konstrukcja}
 \newtheorem{exercise}[counter]{Ćwiczenie}
 \newtheorem{integral}[counter]{Całka}
-\newtheorem{corollary}[counter]{Wniosek}
-\newtheorem{definition}[counter]{Definicja}
-\newtheorem{problem}[counter]{Problem}
-\newtheorem{example}[counter]{Przyk\l{}ad}
-\newtheorem{axiom}[counter]{Aksjomat}
-\newtheorem{lemma}[counter]{Lemat}
-\newtheorem{proposition}[counter]{Fakt}
-\newtheorem{theorem}[counter]{Twierdzenie}
+\theoremstyle{przyklad}
+\newtheorem{example}[counter]{Przykład}
 \newtheorem{warning}[counter]{Uwaga}
 \newtheorem{tobedone}[counter]{Wymaga przeredagowania}
 
-\theoremstyle{plain}
-\newtheorem*{euclidelement}{Element Euklidesa}
+\makeindex[title=Skorowidz, options=-s skorowidz.ist]
+\makeindex[name=persons, title=Indeks osób, options=-s skorowidz.ist]
 
-% https://tex.stackexchange.com/questions/22012/hyperref-and-imakeidx-do-not-work-together
-\RequirePackage{imakeidx}
-
-\RequirePackage[pdfusetitle]{hyperref}
-% add [backref] for links from bib entries to citations
-% add [pdfusetitle] for metadata
-\hypersetup{hidelinks}
-
-\RequirePackage{tkz-euclide}
-\RequirePackage{subcaption}
-
-\RequirePackage{makeidx}
-\makeindex[title=Skorowidz]
-\makeindex[name=persons,title=Indeks osób]
-
-\RequirePackage{comment}
-% \includecomment{comment}
-\RequirePackage{tikz}
-\usetikzlibrary{calc}
-
-\newcommand{\loremipsum}{Lorem ipsum dolor sit amet, consectetur adipiscing elit. Suspendisse nisl purus, ultricies et ante quis, iaculis imperdiet justo. Proin tristique turpis a tortor eleifend lobortis. Vestibulum odio nisi, tempor sed scelerisque ac, aliquet a lorem. Proin ullamcorper nibh eget augue placerat lobortis. Quisque ac commodo libero, fringilla dictum purus. Proin nec massa vitae lorem eleifend lacinia. Praesent rhoncus ultricies ullamcorper. Fusce vel viverra purus, nec rhoncus massa. Etiam nisl lorem, cursus vel est sit amet, mattis venenatis magna. Vestibulum id risus sit amet nisi congue ultrices id nec ex.}
-\newcommand{\todofoot}[1]{(!)\footnote{Do zrobienia: #1}}
+\newcommand{\todofoot}[1]{\znakdozrobienia\footnote{Do zrobienia: #1}}
 
 \newcommand{\ita}[1]{}
 \newcommand{\pol}[1]{#1}
