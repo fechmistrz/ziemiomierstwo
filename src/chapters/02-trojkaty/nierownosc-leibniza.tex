@@ -9,12 +9,28 @@ U Zetela \cite[s. 72]{zetel_2020} znajdziemy wniosek z twierdzenia Stewarta (\re
 In Zetel \cite[p. 72]{zetel_2020} troviamo una conseguenza del teorema di Stewart (\ref{twierdzenie_stewarta}): % lang-it
 
 \begin{proposition}
-    Odległość między środkiem ciężkości i środkiem okręgu opisanego na trójkącie wynosi % lang-pl
-    La distanza tra il baricentro e il circocentro di un triangolo è % lang-it
+    Niech $O$ będzie środkiem okręgu o promieniu $R$ opisanego na trójkącie o bokach długości $a$, $b$, $c$, zaś $G$ jego środkiem ciężkości. % lang-pl
+    Wtedy % lang-pl
+    Siano $O$ il centro della circonferenza di raggio $R$ circoscritta a un triangolo con lati di lunghezza $a$, $b$, $c$, e $G$ il suo baricentro. % lang-it
+    Allora % lang-it
     \begin{equation}
-        \sqrt{R^2 - \frac 19 \left(a^2 + b^2 + c^2\right)},
+        |OG| = \sqrt{R^2 - \frac 19 \left(a^2 + b^2 + c^2\right)}.
     \end{equation}
 \end{proposition}
+
+\begin{proof}
+    Niech $A_1$ będzie środkiem boku $BC$ długości $a$. % lang-pl
+    Punkt $O$ leży na symetralnej tego boku, więc $|OA_1|^2 = R^2 - a^2/4$. % lang-pl
+    Punkt $G$ dzieli środkową $AA_1$ w stosunku $2 : 1$, zatem twierdzenie Stewarta dla trójkąta $AOA_1$ i czewiany $OG$ daje % lang-pl
+    Sia $A_1$ il punto medio del lato $BC$ di lunghezza $a$. % lang-it
+    Il punto $O$ appartiene all'asse di questo lato, quindi $|OA_1|^2 = R^2 - a^2/4$. % lang-it
+    Il punto $G$ divide la mediana $AA_1$ nel rapporto $2 : 1$, dunque il teorema di Stewart per il triangolo $AOA_1$ e la ceviana $OG$ dà % lang-it
+    \begin{equation}
+        |OG|^2 = \frac 13 |OA|^2 + \frac 23 |OA_1|^2 - \frac 29 |AA_1|^2 = R^2 - \frac {a^2}{6} - \frac 29 |AA_1|^2.
+    \end{equation}
+    To samo twierdzenie dla trójkąta $ABC$ i środkowej $AA_1$ mówi, że $4|AA_1|^2 = 2b^2 + 2c^2 - a^2$; wystarczy podstawić. % lang-pl
+    Lo stesso teorema per il triangolo $ABC$ e la mediana $AA_1$ dice che $4|AA_1|^2 = 2b^2 + 2c^2 - a^2$; basta sostituire. % lang-it
+\end{proof}
 
 Wynika z niego: % lang-pl
 Ne consegue: % lang-it
@@ -22,16 +38,21 @@ Ne consegue: % lang-it
 \begin{proposition}
 [nierówność Leibniza] % lang-pl
 [disuguaglianza di Leibniz] % lang-it
-    Niech... % lang-pl
-    Sia... % lang-it
+    Niech $a$, $b$, $c$ będą długościami boków trójkąta, zaś $R$ promieniem okręgu na nim opisanego. % lang-pl
+    Wtedy % lang-pl
+    Siano $a$, $b$, $c$ le lunghezze dei lati di un triangolo e $R$ il raggio della circonferenza circoscritta. % lang-it
+    Allora % lang-it
     \begin{equation}
         a^2 + b^2 + c^2 \le 9R^2,
     \end{equation}
-    z równością dla trójkąta równobocznego. % lang-pl
+    z równością wtedy i tylko wtedy, gdy trójkąt jest równoboczny. % lang-pl
     \index{nierówność!Leibniza} % lang-pl
-    con uguaglianza nel caso del triangolo equilatero. % lang-it
+    con uguaglianza se e solo se il triangolo è equilatero. % lang-it
     \index{disuguaglianza!di Leibniz} % lang-it
 \end{proposition}
+
+Równość oznacza bowiem, że $O = G$, a wtedy każda środkowa jest prostopadła do swojego boku. % lang-pl
+L'uguaglianza significa infatti che $O = G$, e allora ogni mediana è perpendicolare al proprio lato. % lang-it
 
 Guzicki \cite[s. 362, 363, 371-375]{guzicki_2021} dowodzi tego trygonometrycznie: % lang-pl
 Guzicki \cite[p. 362, 363, 371-375]{guzicki_2021} dimostra questo risultato mediante la trigonometria: % lang-it
