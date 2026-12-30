@@ -59,7 +59,9 @@
             arc[start angle=-90, end angle=90, x radius=\cien*#2, y radius=#2] -- cycle;
         \draw[line width=.8pt] (0, 0) circle[radius=#2];
     \end{tikzpicture}}}
-\newcommand{\postep}{min(1, \the\ReadonlyShipoutCounter/max(1, \@abspage@last - 1))}
+% The first run does not know the number of pages yet.
+\newcommand{\postep}{\ifnum\@abspage@last=\maxdimen 0\else
+    min(1, \the\ReadonlyShipoutCounter/max(1, \@abspage@last - 1))\fi}
 
 % --- Heads and feet -----------------------------------------------------------
 \newcommand{\numerwramce}{%
