@@ -1,10 +1,9 @@
 \NeedsTeXFormat{LaTeX2e}
 \ProvidesClass{greaseproofita}[2026/12/30]
-% The look is a class option: klasyka, podrecznik or almanach.
-% Add szary to print the book in black only.
-\DeclareOption*{\PassOptionsToPackage{\CurrentOption}{styl-wspolny}}
+% The class option szary prints the book in black only.
+\DeclareOption*{\PassOptionsToPackage{\CurrentOption}{styl}}
 \ProcessOptions\relax
-\LoadClass{book}
+\LoadClass[11pt]{book}
 
 \RequirePackage[
 	paperwidth=6.125in,
@@ -23,7 +22,10 @@
 % The number of a chapter in words.
 \newcommand{\rozdzialslownie}[1]{Capitolo \ifcase#1\or primo \or secondo \or terzo \or quarto \or quinto \or sesto \or settimo \or ottavo \or nono \or decimo \or undicesimo \or dodicesimo \else #1\fi}
 
-\RequirePackage{styl-wspolny}
+\RequirePackage{styl}
+% No line ends with "p."; \powtorz repeats a sign in the Polish book only.
+\poprawiajwiersze{p}
+\newcommand{\powtorz}[1]{}
 
 \newcounter{counter}
 \numberwithin{counter}{section}
@@ -47,8 +49,8 @@
 \newtheorem{warning}[counter]{Avvertenza}
 \newtheorem{tobedone}[counter]{Da rielaborare}
 
-\makeindex[title=Indice]
-\makeindex[name=persons,title=Indice delle persone]
+\makeindex[title=Indice, options=-s skorowidz.ist]
+\makeindex[name=persons, title=Indice delle persone, options=-s skorowidz.ist]
 
 \newcommand{\todofoot}[1]{\znakdozrobienia\footnote{Da rielaborare: #1}}
 

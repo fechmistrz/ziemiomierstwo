@@ -1,10 +1,9 @@
 \NeedsTeXFormat{LaTeX2e}
 \ProvidesClass{greaseproof}[2026/12/30]
-% The look is a class option: klasyka, podrecznik or almanach.
-% Add szary to print the book in black only.
-\DeclareOption*{\PassOptionsToPackage{\CurrentOption}{styl-wspolny}}
+% The class option szary prints the book in black only.
+\DeclareOption*{\PassOptionsToPackage{\CurrentOption}{styl}}
 \ProcessOptions\relax
-\LoadClass{book}
+\LoadClass[11pt]{book}
 
 \RequirePackage[
 	paperwidth=6.125in,
@@ -23,17 +22,16 @@
 % Keep one-letter words off the ends of lines.
 \RequirePackage[defaults=false]{luavlna}
 \AtBeginDocument{\singlechars{polish}{AaIiOoUuWwZz}}
-% Keep the page number next to its "s." in \cite[s. 41]{...}, and the hyphen next
-% to the parenthesis in (Neuberga-)Pedoego.
-\directlua{luatexbase.add_to_callback("process_input_buffer", function(line)
-    line = string.gsub(line, "([[ ,;(]s[.]) ([0-9])", "\csstring\%1\string~\csstring\%2")
-    return (string.gsub(line, "([a-z])-[)]([A-Z])", "\csstring\%1\string\\mbox{-})\csstring\%2"))
-end, "greaseproof.lamanie")}
 
 % The number of a chapter in words.
 \newcommand{\rozdzialslownie}[1]{Rozdział \ifcase#1\or pierwszy \or drugi \or trzeci \or czwarty \or piąty \or szósty \or siódmy \or ósmy \or dziewiąty \or dziesiąty \or jedenasty \or dwunasty \else #1\fi}
 
-\RequirePackage{styl-wspolny}
+\RequirePackage{styl}
+% Polish typesetting: no line ends with "s." or "tw.", and a formula broken at
+% a sign repeats the sign on the next line (\powtorz does it by hand in displays).
+\poprawiajwiersze{s, tw, np, ok, św}
+\powtarzajznaki
+\newcommand{\powtorz}[1]{#1}
 
 \newcounter{counter}
 \numberwithin{counter}{section}
@@ -57,8 +55,8 @@ end, "greaseproof.lamanie")}
 \newtheorem{warning}[counter]{Uwaga}
 \newtheorem{tobedone}[counter]{Wymaga przeredagowania}
 
-\makeindex[title=Skorowidz]
-\makeindex[name=persons,title=Indeks osób]
+\makeindex[title=Skorowidz, options=-s skorowidz.ist]
+\makeindex[name=persons, title=Indeks osób, options=-s skorowidz.ist]
 
 \newcommand{\todofoot}[1]{\znakdozrobienia\footnote{Do zrobienia: #1}}
 
