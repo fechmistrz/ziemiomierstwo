@@ -7,7 +7,7 @@ endif
 # Build the Polish and Italian PDFs at the same time.
 MAKEFLAGS += -j2
 
-SOURCES = src/ziemiomierstwo.tex src/ziemiomierstwo.bib src/*.cls src/chapters/*.tex src/chapters/*/*.tex
+SOURCES = src/ziemiomierstwo.tex src/ziemiomierstwo.bib src/*.cls src/*.sty src/chapters/*.tex src/chapters/*/*.tex
 
 .PHONY: all pl it clean
 
@@ -18,7 +18,7 @@ pl: ziemiomierstwo.pdf
 it: ziemiomierstwo-wloskie.pdf
 
 src/img.jpeg:
-	curl --location --output src/img.jpeg https://picsum.photos/600/200
+	curl --location --output src/img.jpeg 'https://picsum.photos/600/200?grayscale'
 	if ! file src/img.jpeg | grep -q 'JPEG image data'; then echo "Failed to download image."; rm src/img.jpeg || true; exit 1; fi
 
 ziemiomierstwo.pdf: $(SOURCES) src/img.jpeg

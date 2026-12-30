@@ -1,5 +1,9 @@
 \NeedsTeXFormat{LaTeX2e}
-\ProvidesClass{greaseproof}[2024/08/28]
+\ProvidesClass{greaseproofita}[2026/12/30]
+% The look is a class option: klasyka, podrecznik or almanach.
+% Add szary to print the book in black only.
+\DeclareOption*{\PassOptionsToPackage{\CurrentOption}{styl-wspolny}}
+\ProcessOptions\relax
 \LoadClass{book}
 
 \RequirePackage[
@@ -14,67 +18,39 @@
 	headsep=0.2in,
 ]{geometry}
 
-\RequirePackage{graphicx}
-\graphicspath{{images/}}
-\RequirePackage{tikz}
-
-\RequirePackage{calc}
-\RequirePackage[toc]{appendix}
-
-\RequirePackage{float}
-
-\RequirePackage{fontspec}
-% Computer Modern with Greek and Cyrillic letters, which the default Latin Modern lacks.
-\setmainfont{cmun}[Extension=.otf, UprightFont=*rm, ItalicFont=*ti, BoldFont=*bx, BoldItalicFont=*bi]
 \RequirePackage[italian]{babel}
 
-\RequirePackage{amsmath}
-\RequirePackage{amssymb}
-\RequirePackage{amsthm}
+% The number of a chapter in words.
+\newcommand{\rozdzialslownie}[1]{Capitolo \ifcase#1\or primo \or secondo \or terzo \or quarto \or quinto \or sesto \or settimo \or ottavo \or nono \or decimo \or undicesimo \or dodicesimo \else #1\fi}
 
-\theoremstyle{plain}
+\RequirePackage{styl-wspolny}
+
 \newcounter{counter}
 \numberwithin{counter}{section}
+\theoremstyle{wynik}
+\newtheorem{theorem}[counter]{Teorema}
+\newtheorem{proposition}[counter]{Fatto}
+\newtheorem{lemma}[counter]{Lemma}
+\newtheorem{corollary}[counter]{Corollario}
 \newtheorem{conjecture}[counter]{Congettura}
+\newtheorem*{euclidelement}{Elemento di Euclide}
+\theoremstyle{okreslenie}
+\newtheorem{definition}[counter]{Definizione}
+\newtheorem{axiom}[counter]{Assioma}
+\theoremstyle{zadanie}
+\newtheorem{problem}[counter]{Problema}
 \newtheorem{geoconstruction}[counter]{Costruzione geometrica}
 \newtheorem{exercise}[counter]{Esercizio}
 \newtheorem{integral}[counter]{Integrale}
-\newtheorem{corollary}[counter]{Corollario}
-\newtheorem{definition}[counter]{Definizione}
-\newtheorem{problem}[counter]{Problema}
+\theoremstyle{przyklad}
 \newtheorem{example}[counter]{Esempio}
-\newtheorem{axiom}[counter]{Assioma}
-\newtheorem{lemma}[counter]{Lemma}
-\newtheorem{proposition}[counter]{Fatto}
-\newtheorem{theorem}[counter]{Teorema}
 \newtheorem{warning}[counter]{Avvertenza}
 \newtheorem{tobedone}[counter]{Da rielaborare}
 
-\theoremstyle{plain}
-\newtheorem*{euclidelement}{Elemento di Euclide}
-
-% https://tex.stackexchange.com/questions/22012/hyperref-and-imakeidx-do-not-work-together
-\RequirePackage{imakeidx}
-
-\RequirePackage[pdfusetitle]{hyperref}
-% add [backref] for links from bib entries to citations
-% add [pdfusetitle] for metadata
-\hypersetup{hidelinks}
-
-\RequirePackage{tkz-euclide}
-\RequirePackage{subcaption}
-
-\RequirePackage{makeidx}
 \makeindex[title=Indice]
 \makeindex[name=persons,title=Indice delle persone]
 
-\RequirePackage{comment}
-% \includecomment{comment}
-\RequirePackage{tikz}
-\usetikzlibrary{calc}
-
-\newcommand{\loremipsum}{Lorem ipsum dolor sit amet, consectetur adipiscing elit. Suspendisse nisl purus, ultricies et ante quis, iaculis imperdiet justo. Proin tristique turpis a tortor eleifend lobortis. Vestibulum odio nisi, tempor sed scelerisque ac, aliquet a lorem. Proin ullamcorper nibh eget augue placerat lobortis. Quisque ac commodo libero, fringilla dictum purus. Proin nec massa vitae lorem eleifend lacinia. Praesent rhoncus ultricies ullamcorper. Fusce vel viverra purus, nec rhoncus massa. Etiam nisl lorem, cursus vel est sit amet, mattis venenatis magna. Vestibulum id risus sit amet nisi congue ultrices id nec ex.}
-\newcommand{\todofoot}[1]{(!)\footnote{Da rielaborare: #1}}
+\newcommand{\todofoot}[1]{\znakdozrobienia\footnote{Da rielaborare: #1}}
 
 \newcommand{\ita}[1]{#1}
 \newcommand{\pol}[1]{}

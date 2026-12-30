@@ -1,0 +1,236 @@
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{styl-almanach}[2026/12/30 Old almanac with a wink: every ornament is a triangle or a circle]
+
+% --- Type ---------------------------------------------------------------------
+\setmainfont{OldStandard}[
+    Extension=.otf, UprightFont=*-Regular, ItalicFont=*-Italic,
+    BoldFont=*-Bold, BoldItalicFont=*-BoldItalic]
+\setmathfont{OldStandard-Math.otf}
+\newfontfamily{\afisz}{PlayfairDisplay}[
+    Extension=.otf, UprightFont=*-Black, ItalicFont=*-BlackItalic, Numbers=Lining]
+\linespread{1.08}
+\newcommand{\rozstrzel}[1]{{\addfontfeature{LetterSpace=9}#1}}
+\AtBeginDocument{%
+    \medmuskip=3.2mu plus 2mu minus 1mu\relax % the minus of this typeface is wide
+    \setlength{\abovedisplayskip}{7pt plus 3pt minus 3pt}%
+    \setlength{\belowdisplayskip}{7pt plus 3pt minus 3pt}%
+    \setlength{\abovedisplayshortskip}{3pt plus 2pt}%
+    \setlength{\belowdisplayshortskip}{6pt plus 2pt minus 2pt}}
+
+% --- Friezes ------------------------------------------------------------------
+% There are exactly seven symmetry types of friezes. \fryz{type}{tiles}{size}
+% builds each of them from one right triangle; chapters take turns.
+\newcommand{\klocek}[5]{% cell, flip x, flip y, height, offset
+    \fill[zielen]
+        ({(#1 + #2 + (1 - 2*#2)*.06)}, {#5 + #3*#4 + (1 - 2*#3)*.07*#4})
+        -- ({(#1 + #2 + (1 - 2*#2)*.94)}, {#5 + #3*#4 + (1 - 2*#3)*.07*#4})
+        -- ({(#1 + #2 + (1 - 2*#2)*.06)}, {#5 + #3*#4 + (1 - 2*#3)*.93*#4}) -- cycle;}
+\newcommand{\fryzkafelki}[2]{%
+    \foreach \k in {1, ..., #2} {
+        \pgfmathtruncatemacro{\c}{\k - 1}
+        \pgfmathtruncatemacro{\p}{mod(\c, 2)}
+        \pgfmathtruncatemacro{\q}{mod(div(\c, 2), 2)}
+        \ifcase#1
+        \or \klocek{\c}{0}{0}{1}{0}
+        \or \klocek{\c}{0}{\p}{1}{0}
+        \or \klocek{\c}{\p}{0}{1}{0}
+        \or \klocek{\c}{\p}{\p}{1}{0}
+        \or \klocek{\c}{\p}{\q}{1}{0}
+        \or \klocek{\c}{0}{0}{.5}{.5}\klocek{\c}{0}{1}{.5}{0}
+        \or \klocek{\c}{\p}{0}{.5}{.5}\klocek{\c}{\p}{1}{.5}{0}
+        \fi
+    }}
+\newcommand{\fryz}[3]{%
+    {\ozdobatrue\begin{tikzpicture}[x=#3, y=#3]
+        \useasboundingbox (0, 0) rectangle (#2, 1);
+        \fryzkafelki{#1}{#2}
+        \draw[line width=.8pt] (0, -.14) -- (#2, -.14) (0, 1.14) -- (#2, 1.14);
+    \end{tikzpicture}}}
+\newcommand{\ktoryfryz}{\the\numexpr\ktorarozeta
+    - 7*(\ifnum\ktorarozeta>7 1\else 0\fi)\relax}
+
+% --- The moon -----------------------------------------------------------------
+% It waxes as the book goes on: new on the first page, full on the last one.
+\newcommand{\ksiezyc}[2]{% share of the way to the full moon, radius
+    {\ozdobatrue\begin{tikzpicture}[baseline=-.65ex]
+        \fill[zielen] (0, 0) circle[radius=#2];
+        \pgfmathsetmacro{\cien}{cos(180*#1)}
+        \fill[white] (0, #2) arc[start angle=90, end angle=-90, radius=#2]
+            arc[start angle=-90, end angle=90, x radius=\cien*#2, y radius=#2] -- cycle;
+        \draw[line width=.8pt] (0, 0) circle[radius=#2];
+    \end{tikzpicture}}}
+\newcommand{\postep}{min(1, \the\ReadonlyShipoutCounter/max(1, \@abspage@last - 1))}
+
+% --- Heads and feet -----------------------------------------------------------
+\newcommand{\numerwramce}{%
+    \setlength{\fboxrule}{.9pt}\setlength{\fboxsep}{0pt}%
+    \fbox{\makebox[19pt]{\rule[-3.6pt]{0pt}{14pt}\afisz\small\thepage}}}
+% The frieze of the chapter fills the head line; it is drawn once per chapter.
+\newsavebox{\pasekfryzu}
+\newcommand{\nowypasek}[1]{\global\sbox{\pasekfryzu}{\raisebox{-1.6pt}{%
+    \fryz{#1}{43}{\dimexpr(\textwidth - 26.8pt)/43\relax}}}}
+\fancyhead[LE]{\numerwramce\hfill\usebox{\pasekfryzu}}
+\fancyhead[RO]{\usebox{\pasekfryzu}\hfill\numerwramce}
+\renewcommand{\headrulewidth}{0pt}
+\addtolength{\topmargin}{-3pt}
+\addtolength{\headheight}{3pt}
+\newcommand{\podpis}[1]{\zmiesc{.9\textwidth}{\small\scshape#1}{\footnotesize\scshape#1}}
+\newcommand{\stopkaksiezyc}{\ksiezyc{\postep}{4.6pt}}
+\fancyfoot[LE]{\stopkaksiezyc\hspace{8pt}\podpis{\leftmark}}
+\fancyfoot[RO]{\podpis{\rightmark}\hspace{8pt}\stopkaksiezyc}
+\fancypagestyle{plain}{\fancyhf{}\fancyfoot[LE]{\stopkaksiezyc\hspace{8pt}\numerwramce}%
+    \fancyfoot[RO]{\numerwramce\hspace{8pt}\stopkaksiezyc}}
+
+% --- Chapters and sections ----------------------------------------------------
+% The polygon of the chapter shines like a sun.
+\newcommand{\slonce}[2]{% points, radius
+    {\ozdobatrue\begin{tikzpicture}
+        \foreach \a in {0, 15, ..., 345} {
+            \pgfmathsetmacro{\dlugi}{mod(\a, 30) == 0 ? 1.62 : 1.38}
+            \fill[zielen] (\a + 4.6:1.14*#2) -- (\a:\dlugi*#2) -- (\a - 4.6:1.14*#2) -- cycle;
+        }
+        \begin{scope}[rozeta okrag/.style={draw, line width=1pt},
+                rozeta cieciwa/.style={draw}, rozeta punkt/.style={fill}]
+            \rozetasciezki{#1}{#2}
+        \end{scope}
+    \end{tikzpicture}}}
+\newcommand{\tytulrozdzialu}[1]{{\afisz\fontsize{25}{29}\selectfont\MakeUppercase{#1}\par}}
+\newcommand{\szerokifryz}[1]{\makebox[\textwidth]{\fryz{#1}{29}{12.2pt}}}
+\titleformat{\chapter}[display]{\normalfont\centering}
+    {\nowypasek{\ktoryfryz}\szerokifryz{\ktoryfryz}\\[12pt]\slonce{\ktorarozeta}{24pt}\\[7pt]
+     \rozstrzel{\scshape\numerrozdzialu}}
+    {4pt}
+    {\tytulzpodtytulem{\tytulrozdzialu}{\itshape\large}{#1}\nobreak\vspace{9pt}\szerokifryz{\ktoryfryz}}
+    [\global\inicjaltrue]
+\titleformat{name=\chapter, numberless}[display]{\normalfont\centering}{}{0pt}
+    {\nowypasek{3}\szerokifryz{3}\\[15pt]%
+     \tytulzpodtytulem{\tytulrozdzialu}{\itshape\large}{#1}\nobreak\vspace{12pt}\szerokifryz{3}}
+    [\oznaczobie{#1}\global\inicjaltrue]
+\titlespacing*{\chapter}{0pt}{0pt}{17pt plus 4pt}
+\newcommand{\przerywnik}{{\ozdobatrue\begin{tikzpicture}[baseline]
+    \draw[line width=.8pt] (-34pt, 0) -- (-6pt, 0) (6pt, 0) -- (34pt, 0);
+    \fill[zielen] (0, 3.2pt) -- (3.7pt, -3.2pt) -- (-3.7pt, -3.2pt) -- cycle;
+\end{tikzpicture}}}
+\titleformat{\section}[display]{\normalfont\centering}{\przerywnik}{3pt}
+    {\large\bfseries\thesection.\enspace#1}
+\titlespacing*{\section}{0pt}{20pt plus 7pt minus 4pt}{8pt plus 2pt minus 1pt}
+\titleformat{\subsection}{\normalfont\bfseries\itshape\centering}{\thesubsection.}{.5em}{#1}
+\titlespacing*{\subsection}{0pt}{16pt plus 5pt minus 3pt}{6pt plus 2pt minus 1pt}
+\titleformat{\subsubsection}{\normalfont\scshape\centering}{\thesubsubsection.}{.5em}{#1}
+\titlespacing*{\subsubsection}{0pt}{12pt plus 4pt minus 2pt}{4pt plus 1pt}
+
+% A chapter that opens with running text gets an initial: a white letter cut out
+% of a green block, three lines deep.
+\newif\ifinicjal
+\apptocmd{\@afterheading}{\ifinicjal\AddToHookNext{para/begin}{\zaczepinicjal}\fi}{}{}
+\newcommand{\zaczepinicjal}{\ifinicjal\global\inicjalfalse
+    \edef\przedinicjalem{\the\everypar}\everypar\expandafter{\the\everypar\szukajlitery}\fi}
+\newcommand{\szukajlitery}{\everypar\expandafter{\przedinicjalem}\futurelet\nastepny\sprawdzlitere}
+\newcommand{\sprawdzlitere}{\ifcat\noexpand\nastepny a\expandafter\inicjal\fi}
+\newcommand{\inicjal}[1]{%
+    \hangindent=41pt \hangafter=-3
+    \AddToHookNext{para/after}{\ifnum\prevgraf<3 \vskip\dimexpr\baselineskip*(3 - \prevgraf)\relax\fi}%
+    \llap{\smash{\raisebox{-27.2pt}{{\ozdobatrue\begin{tikzpicture}[x=1pt, y=1pt]
+        \fill[zielen] (0, 0) rectangle (35, 35);
+        \draw[white, line width=.9pt] (2.2, 2.2) rectangle (32.8, 32.8);
+        \node[white, inner sep=0pt] at (17.5, 17.2) {\afisz\fontsize{27}{27}\selectfont#1};
+    \end{tikzpicture}}}}\hspace{6pt}}}
+\AddToHook{cmd/section/before}{\global\inicjalfalse}
+\pretocmd{\trivlist}{\global\inicjalfalse}{}{}
+\pretocmd{\list}{\global\inicjalfalse}{}{}
+
+% --- Statements: a shape in the margin tells what kind it is ------------------
+% triangle: result; circle: definition; square: something to do; star: example.
+\newcommand{\znak}[1]{\hspace*{-13pt}\makebox[13pt][l]{%
+    {\ozdobatrue\begin{tikzpicture}[x=1pt, y=1pt, baseline=0pt]\fill[zielen] #1;\end{tikzpicture}}}}
+\newcommand{\nowerodzaje}[3]{%
+    \newtheoremstyle{#1}{8pt plus 3pt minus 2pt}{8pt plus 3pt minus 2pt}
+        {#2}{0pt}{\normalfont}{.}{.5em}
+        {\znak{#3}\thmname{\rozstrzel{\textsc{##1}}}\thmnumber{ \textbf{##2}}\thmnote{ (##3)}}}
+\nowerodzaje{wynik}{\itshape}{(0, 0) -- (7.6, 0) -- (3.8, 6.8) -- cycle}
+\nowerodzaje{okreslenie}{\normalfont}{(3.6, 3.3) circle[radius=3.5]}
+\nowerodzaje{zadanie}{\normalfont}{(.4, .2) rectangle (6.6, 6.4)}
+\nowerodzaje{przyklad}{\normalfont}{(3.7, 7) -- (4.7, 4.3) -- (7.5, 4.2) -- (5.3, 2.4)
+    -- (6.1, -.3) -- (3.7, 1.3) -- (1.3, -.3) -- (2.1, 2.4) -- (-.1, 4.2) -- (2.7, 4.3) -- cycle}
+\renewenvironment{proof}[1][\proofname]{%
+    \par\pushQED{\qed}\normalfont\trivlist
+    \item[\hskip\labelsep\hspace{\parindent}\addfontfeature{LetterSpace=16}#1.]\ignorespaces
+}{\popQED\endtrivlist}
+\renewcommand{\qedsymbol}{\textcolor{zielen}{\rule{5.5pt}{5.5pt}}}
+\newcommand{\znakdozrobienia}{\textbf{(!)}}
+
+% --- Drawings: black on a green plate in a thick frame ------------------------
+\tkzSetUpCircle[color=black]
+\newsavebox{\plyta}
+\colorlet{tloplyty}{zielen!30}
+% Labels in drawings sit on white: on the plate white has to mean the plate.
+\AddToHook{env/tikzpicture/before}{\ifozdoba\else\begin{lrbox}{\plyta}\colorlet{white}{tloplyty}\fi}
+\AddToHook{env/tikzpicture/after}{\ifozdoba\else\end{lrbox}\ifdim\wd\plyta>1pt
+    \setlength{\fboxrule}{1.5pt}\setlength{\fboxsep}{9pt}%
+    \ifdim\dimexpr\wd\plyta + 21pt\relax>.95\linewidth
+        \setlength{\fboxsep}{(.95\linewidth - \wd\plyta - 3pt)/2}%
+    \fi
+    \fcolorbox{black}{tloplyty}{\usebox{\plyta}}\fi\fi}
+
+% --- Lists, captions, notes ---------------------------------------------------
+\setlist{nosep, topsep=4pt plus 2pt minus 1pt, leftmargin=26pt}
+\setlist[itemize]{label={\textcolor{zielen}{\raisebox{.25ex}{\tiny$\blacktriangleright$}}}, leftmargin=*}
+\captionsetup{font={small, it}, labelfont={up, bf}, labelsep=period, skip=7pt}
+\renewcommand{\footnoterule}{\vspace{-3pt}\hrule height .8pt width 60pt\vspace{4pt}}
+
+% --- Contents, bibliography, indexes ------------------------------------------
+\newcommand{\kropki}{\titlerule*[7pt]{.}}
+\titlecontents{chapter}[22pt]{\addvspace{10pt plus 2pt}\bfseries}
+    {\contentslabel{22pt}}{\hspace{-22pt}}{\kropki\contentspage}
+\titlecontents{section}[22pt]{}{\contentslabel{22pt}\hspace{6pt}}{}{\kropki\contentspage}
+\titlecontents*{subsection}[46pt]{\small\itshape\ciagiem}{}{}{, \thecontentspage}[; \hspace{.2em}][.]
+\AtBeginEnvironment{theindex}{\small\raggedright}
+
+% --- Ends of chapters ---------------------------------------------------------
+% The traditional tailpiece is a triangle on its tip. This one is Sierpinski's.
+\newcommand{\sierpinski}[4]{% order, corner x, corner y, side
+    \ifnum#1=0
+        \fill[zielen] (#2, #3) -- +(#4, 0) -- +({#4/2}, {-.866*#4}) -- cycle;
+    \else
+        \begingroup
+        \edef\mniej{\the\numexpr#1 - 1\relax}%
+        \pgfmathsetmacro{\pol}{#4/2}\pgfmathsetmacro{\xa}{#2 + #4/2}%
+        \pgfmathsetmacro{\xb}{#2 + #4/4}\pgfmathsetmacro{\yb}{#3 - .433*#4}%
+        \edef\dalej{\noexpand\sierpinski{\mniej}{#2}{#3}{\pol}%
+            \noexpand\sierpinski{\mniej}{\xa}{#3}{\pol}%
+            \noexpand\sierpinski{\mniej}{\xb}{\yb}{\pol}}%
+        \dalej
+        \endgroup
+    \fi}
+\newcommand{\finalik}{%
+    \par
+    \ifdim\pagetotal>0pt \ifdim\dimexpr\pagegoal - \pagetotal\relax>130pt
+        \vfil\begingroup\centering\ozdobatrue
+        \begin{tikzpicture}[x=1pt, y=1pt]\sierpinski{4}{0}{0}{88}\end{tikzpicture}%
+        \par\endgroup\vfil\vfil
+    \fi\fi}
+
+\pretocmd{\chapter}{\finalik}{}{}
+\pretocmd{\appendix}{\finalik}{}{}
+\AtEndDocument{\finalik}
+% A page left blank before a chapter shows how far the moon has got.
+\renewcommand{\pustastrona}{\vfil{\centering\ksiezyc{\postep}{26pt}\par}\vfil\vfil}
+
+% --- Title page ---------------------------------------------------------------
+\renewcommand{\maketitle}{%
+    \begin{titlepage}
+        \centering
+        \fryz{5}{28}{12.6pt}\par
+        \vspace{26pt}
+        {\scshape\large\rozstrzel{\@author}\par}
+        \vspace{22pt}
+        {\afisz\fontsize{34}{42}\selectfont\MakeUppercase{\@title}\par}
+        \vfill
+        \slonce{12}{78pt}\par
+        \vfill
+        \foreach \f in {0, .17, .33, .5, .67, .83, 1} {\ksiezyc{\f}{9pt}\hspace{12pt}}%
+        \hspace{-12pt}\par
+        \vspace{24pt}
+        \fryz{5}{28}{12.6pt}\par
+    \end{titlepage}}
+\endinput
