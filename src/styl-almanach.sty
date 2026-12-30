@@ -139,9 +139,10 @@
 \pretocmd{\trivlist}{\global\inicjalfalse}{}{}
 \pretocmd{\list}{\global\inicjalfalse}{}{}
 
-% --- Statements: a shape in the margin tells what kind it is ------------------
+% --- Statements: a shape in front tells what kind it is ------------------------
 % triangle: result; circle: definition; square: something to do; star: example.
-\newcommand{\znak}[1]{\hspace*{-13pt}\makebox[13pt][l]{%
+% The shapes stay out of the margin: KDP wants half an inch free by the spine.
+\newcommand{\znak}[1]{\makebox[12.5pt][l]{%
     {\ozdobatrue\begin{tikzpicture}[x=1pt, y=1pt, baseline=0pt]\fill[zielen] #1;\end{tikzpicture}}}}
 \newcommand{\nowerodzaje}[3]{%
     \newtheoremstyle{#1}{8pt plus 3pt minus 2pt}{8pt plus 3pt minus 2pt}
@@ -176,14 +177,15 @@
 \setlist{nosep, topsep=4pt plus 2pt minus 1pt, leftmargin=26pt}
 \setlist[itemize]{label={\textcolor{zielen}{\raisebox{.25ex}{\tiny$\blacktriangleright$}}}, leftmargin=*}
 \captionsetup{font={small, it}, labelfont={up, bf}, labelsep=period, skip=7pt}
+\captionsetup[sub]{font={footnotesize, it}, skip=0pt}
 \renewcommand{\footnoterule}{\vspace{-3pt}\hrule height .8pt width 60pt\vspace{4pt}}
 
 % --- Contents, bibliography, indexes ------------------------------------------
 \newcommand{\kropki}{\titlerule*[7pt]{.}}
-\titlecontents{chapter}[22pt]{\addvspace{10pt plus 2pt}\bfseries}
+\titlecontents{chapter}[22pt]{\addvspace{10pt plus 2pt}\bfseries\bezdzielenia}
     {\contentslabel{22pt}}{\hspace{-22pt}}{\kropki\contentspage}
 \titlecontents{section}[22pt]{}{\contentslabel{22pt}\hspace{6pt}}{}{\kropki\contentspage}
-\titlecontents*{subsection}[46pt]{\small\itshape\ciagiem}{}{}{, \thecontentspage}[; \hspace{.2em}][.]
+\titlecontents*{subsection}[46pt]{\small\itshape\bezdzielenia}{}{}{,~\thecontentspage}[; \hspace{.2em}][.]
 \AtBeginEnvironment{theindex}{\small\raggedright}
 
 % --- Ends of chapters ---------------------------------------------------------
@@ -211,7 +213,6 @@
     \fi\fi}
 
 \pretocmd{\chapter}{\finalik}{}{}
-\pretocmd{\appendix}{\finalik}{}{}
 \AtEndDocument{\finalik}
 % A page left blank before a chapter shows how far the moon has got.
 \renewcommand{\pustastrona}{\vfil{\centering\ksiezyc{\postep}{26pt}\par}\vfil\vfil}

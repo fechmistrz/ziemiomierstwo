@@ -60,6 +60,7 @@
     \par\pushQED{\qed}\normalfont\trivlist
     \item[\hskip\labelsep\hspace{\parindent}\addfontfeature{LetterSpace=16}#1.]\ignorespaces
 }{\popQED\endtrivlist}
+\renewcommand{\qedsymbol}{{\setlength{\fboxsep}{0pt}\setlength{\fboxrule}{.8pt}\fbox{\rule{4.6pt}{0pt}\rule{0pt}{4.6pt}}}}
 \newcommand{\znakdozrobienia}{(!)}
 
 % --- Drawings: black lines, green circles --------------------------------------
@@ -73,10 +74,10 @@
 
 % --- Contents, bibliography, indexes ------------------------------------------
 \newcommand{\kropki}{\titlerule*[7pt]{.}}
-\titlecontents{chapter}[20pt]{\addvspace{10pt plus 2pt}}
+\titlecontents{chapter}[20pt]{\addvspace{10pt plus 2pt}\bezdzielenia}
     {\contentslabel{20pt}\scshape}{\hspace{-20pt}\scshape}{\kropki\contentspage}
 \titlecontents{section}[20pt]{}{\contentslabel{20pt}\hspace{8pt}}{}{\kropki\contentspage}
-\titlecontents*{subsection}[48pt]{\small\itshape\ciagiem}{}{}{, \thecontentspage}[; \hspace{.2em}][.]
+\titlecontents*{subsection}[48pt]{\small\itshape\bezdzielenia}{}{}{,~\thecontentspage}[; \hspace{.2em}][.]
 \AtBeginEnvironment{theindex}{\small\raggedright}
 
 % --- Title page ---------------------------------------------------------------

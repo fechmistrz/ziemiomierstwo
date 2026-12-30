@@ -20,3 +20,16 @@ fuks() {
 ```
 
 NE geometry: seen but not revealed by Gauss, and developed in all its glory by Bolyai and Lobachevsky.
+
+## Wygląd książki
+Wybiera go opcja klasy w `src/ziemiomierstwo.tex`:
+```
+\documentclass[klasyka]{greaseproof}
+```
+- `klasyka`: jedna oś, kapitaliki, prawie bez zieleni;
+- `podrecznik`: dwa kroje pisma, kreski na marginesie mówią, czym jest wypowiedź;
+- `almanach`: fryzy, słońca i księżyc, wszystko z trójkątów i kół.
+
+Dopisane `szary` (na przykład `[almanach, szary]`) zamienia zieleń na szarość, do druku samą czernią.
+To, co wspólne, jest w `src/styl-wspolny.sty` (tam też jedyna definicja zieleni), reszta w `src/styl-*.sty`.
+Kroje pisma pochodzą z pełnego TeX Live.

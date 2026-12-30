@@ -75,7 +75,7 @@
 % (chapters 3, 4 and 5) get their own.
 \newif\ifozdoba
 \tikzset{
-    rozeta okrag/.style={draw=zielen!45},
+    rozeta okrag/.style={draw=zielen},
     rozeta cieciwa/.style={draw=zielen},
     rozeta punkt/.style={fill=zielen},
     rozeta kropka/.store in=\rozetakropka,
@@ -163,8 +163,8 @@
 
 % --- Contents -----------------------------------------------------------------
 \contentsmargin{22pt}
-% Titles of subsections run on in one paragraph; it need not be justified.
-\newcommand{\ciagiem}{\advance\rightskip 0pt plus 5em\relax \hyphenpenalty=10000 }
+% Titles in the contents are not hyphenated, so they need not be justified.
+\newcommand{\bezdzielenia}{\advance\rightskip 0pt plus 5em\relax \hyphenpenalty=10000 }
 
 % --- Text ---------------------------------------------------------------------
 % Displays and drawings do not add up to full pages: leave the rest at the bottom

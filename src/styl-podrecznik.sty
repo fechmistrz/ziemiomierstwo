@@ -53,7 +53,8 @@
 \renewcommand{\pustastrona}{\global\pustatrue}
 
 % --- Chapters and sections ----------------------------------------------------
-\colorlet{tlo}{zielen!12}
+% KDP: a gray tint under 10% may vanish in print, and 16% of the szary gray is 11%.
+\colorlet{tlo}{zielen!16}
 \newlength{\wysokoscpanelu}
 \setlength{\wysokoscpanelu}{2.75in}
 % The tinted panel fills the top of the page into the bleed.
@@ -97,7 +98,7 @@
             \printcontents[rozdzial]{r-}{1}[1]{}%
         \end{multicols}%
     \endgroup}
-\titlecontents{r-section}[21pt]{}{\color{zielen}\bfseries\contentslabel{21pt}\color{black}\mdseries}{}
+\titlecontents{r-section}[21pt]{\bezdzielenia}{\color{zielen}\bfseries\contentslabel{21pt}\color{black}\mdseries}{}
     {\enspace\textcolor{zielen}{\thecontentspage}}
 \pretocmd{\chapter}{\ifcsname c@ttl@toc@rozdzial\endcsname\stopcontents[rozdzial]\fi}{}{}
 \titleformat{\section}{\sffamily\bfseries\Large\raggedright\color{zielen}}{\thesection}{.7em}{#1}
@@ -117,15 +118,23 @@
 \nowerodzaje{okreslenie}{zielen}
 \nowerodzaje{zadanie}{zielen}
 \nowerodzaje{przyklad}{zielen}
+% A footnote in a statement goes to the foot of the page, not of its box.
+\let\odlozone\@empty
+\newcommand{\odlozprzypis}[1]{\footnotemark
+    \xappto\odlozone{\noexpand\footnotetext[\the\value{footnote}]{\unexpanded{#1}}}}
+\newcommand{\podpudelkiem}[1]{\par
+    \ifx\odlozone\@empty\else\nobreak\odlozone\global\let\odlozone\@empty\fi
+    \nointerlineskip\addvspace{#1}}
 \tcbset{
-    wypowiedz/.style={enhanced, breakable, frame hidden, boxrule=0pt, boxsep=0pt,
+    wypowiedz/.style={enhanced, breakable, lines before break=3, frame hidden, boxrule=0pt, boxsep=0pt,
         arc=0pt, outer arc=0pt, colback=white, parbox=false,
         left=10pt, right=0pt, top=1.5pt, bottom=1.5pt,
-        before skip=9pt plus 3pt minus 2pt, after skip=9pt plus 3pt minus 2pt},
+        before upper={\let\footnote\odlozprzypis},
+        before skip=9pt plus 3pt minus 2pt, after={\podpudelkiem{9pt plus 3pt minus 2pt}}},
     wynik/.style={wypowiedz, borderline west={2.6pt}{0pt}{zielen}},
     % Labels in drawings sit on white: inside the box white has to mean its tint.
-    glowny wynik/.style={wynik, colback=tlo, right=8pt, top=6pt, bottom=6pt,
-        before upper={\colorlet{white}{tlo}}},
+    glowny wynik/.style={wynik, breakable=false, colback=tlo, right=8pt, top=6pt, bottom=6pt,
+        before upper={\let\footnote\odlozprzypis\colorlet{white}{tlo}}},
     okreslenie/.style={wypowiedz, borderline west={.8pt}{0pt}{zielen},
         borderline west={.8pt}{1.8pt}{zielen}},
     przyklad/.style={wypowiedz, borderline west={1.6pt}{0pt}{zielen, dotted}},
@@ -158,10 +167,10 @@
 \renewcommand{\footnoterule}{\vspace{-3pt}{\color{zielen}\hrule height .8pt width 48pt}\vspace{4pt}}
 
 % --- Contents, bibliography, indexes ------------------------------------------
-\titlecontents{chapter}[24pt]{\addvspace{9pt plus 2pt}\sffamily\bfseries}
+\titlecontents{chapter}[24pt]{\addvspace{9pt plus 2pt}\sffamily\bfseries\bezdzielenia}
     {\color{zielen}\contentslabel{24pt}}{\hspace{-24pt}}{\hfill\contentspage}
 \titlecontents{section}[24pt]{\small}{\contentslabel{24pt}}{}{\hfill\contentspage}
-\titlecontents*{subsection}[24pt]{\footnotesize\ciagiem}{}{}{~\thecontentspage}[ \hspace{.2em}\textperiodcentered{} \hspace{.2em}]
+\titlecontents*{subsection}[24pt]{\footnotesize\bezdzielenia}{}{}{~\thecontentspage}[~\hspace{.2em}\textperiodcentered{} \hspace{.2em}]
 \AtBeginEnvironment{theindex}{\small\raggedright}
 
 % --- Title page ---------------------------------------------------------------
