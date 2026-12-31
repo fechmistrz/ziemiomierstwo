@@ -84,7 +84,27 @@ Vale ora la pena di osservare la proposizione (I.13) di Euclide. % lang-it
 (Esistono anche gli angoli alterni interni e quelli corrispondenti...) % lang-it
 
 \begin{figure}[H] \centering
-...
+\begin{comment}
+\begin{tikzpicture}[scale=.6]
+    \tkzDefPoint(-4, -2){A}
+    \tkzDefPoint(4, 2){B}
+    \tkzDefPoint(4, -2){C}
+    \tkzDefPoint(-4, 2){D}
+    \tkzDefPoint(0, 0){Zero}
+    \tkzDefPoint(0, 0.7){X1}
+    \tkzDefPoint(-1.7, 0){X2}
+    \tkzDefPoint(1.7, 0){X3}
+    \tkzMarkAngle[arc=l,size=1.2,mark=||](D,Zero,A)
+    \tkzMarkAngle[arc=l,size=1.2,mark=||](C,Zero,B)
+    \tkzMarkAngle[arc=ll,size=1.2](B,Zero,D)
+
+    \tkzDrawSegments[line width=0.3mm](A,B)
+    \tkzDrawSegments[line width=0.3mm](C,D)
+    \tkzLabelPoint[anchor=center](X1){$\beta$}
+    \tkzLabelPoint[anchor=center](X2){$\alpha$}
+    \tkzLabelPoint[anchor=center](X3){$\gamma$}
+\end{tikzpicture}
+\end{comment}
     \caption{kąty przyległe ($\alpha$ i $\beta$) oraz wierzchołkowe ($\alpha$ i $\gamma$)} % lang-pl
     \caption{angoli adiacenti ($\alpha$ e $\beta$) e opposti al vertice ($\alpha$ e $\gamma$)} % lang-it
 \end{figure}

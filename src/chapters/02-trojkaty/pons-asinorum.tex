@@ -20,7 +20,32 @@ Tra le conseguenze cita i risultati degli \emph{Elementi}: (III.3), (III.20), (I
 \index{teorema!di Pitagora}% % lang-it
 
 \begin{figure}[H] \centering
-...
+\begin{comment}
+\begin{tikzpicture}[scale=.5]
+    \tkzDefPoint(90:-1){A}
+    \tkzDefPoint(-55:5){C}
+    \tkzDefPoint(235:5){B}
+    \tkzDefPoint(-90:8){X}
+
+    \tkzLabelPoint[above](A){$A$}
+    \tkzLabelPoint[left](B){$B$}
+    \tkzLabelPoint[right](C){$C$}
+    \tkzInterLC(A,B)(A,X) \tkzGetPoints{XX}{D} % line and circle
+    \tkzLabelPoint[left](D){$D$}
+    \tkzDefLine[parallel=through D](B,C) \tkzGetPoint{XXX}
+    \tkzInterLL(D,XXX)(A,C) \tkzGetPoint{E} % line and circle
+    \tkzLabelPoint[right](E){$E$}
+    
+    \tkzMarkSegments[mark=|](A,B A,C)
+    \tkzMarkSegments[mark=||](B,D C,E)
+    \tkzDrawLines[add= 0 and 0, line width=0.2mm](B,E C,D)
+    \tkzDrawLines[add= 0 and 0.5, line width=0.2mm](B,D C,E)
+    \tkzDrawPolygon[line width=0.5mm](A,B,C)
+    \tkzDrawPoints[size=4,color=black,fill=black!50](A,B,C,D,E)
+\end{tikzpicture}
+\end{comment}
+    \caption{most osłów} % lang-pl
+    \caption{ponte degli asini} % lang-it
 \end{figure}
 
 Pierwsze dowody tego faktu podadzą jeszcze Euklides, komentujący jego prace Proklos, a także (dużo krócej\footnote{Pappus zauważa, że trójkąt $\triangle ABC$ przystaje do siebie $\triangle ACB$, więc stosowne kąty przy podstawie też są przystajace.}) Pappus z Aleksandrii. % lang-pl

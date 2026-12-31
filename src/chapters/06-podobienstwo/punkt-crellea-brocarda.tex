@@ -23,7 +23,31 @@ Si può leggere di questo punto in Bogdańska, Neugebauer \cite[p. 99]{neugebaue
     \begin{center}
 \begin{comment}
     \begin{tikzpicture}[scale=.75]
-        ...
+        \tkzInit[xmin=-0.5,xmax=6.5, ymin=-0.5,ymax=4.5]
+        \tkzClip
+        \tkzDefPoint(0, 0){A}
+        \tkzDefPoint(6, 1){B}
+        \tkzDefPoint(1.5, 4){C}
+        \tkzLabelPoint[below left](A){$A$}
+        \tkzLabelPoint[right](B){$B$}
+        \tkzLabelPoint[above](C){$C$}
+
+        \tkzDefLine[mediator](A,B) \tkzGetPoints{AB1}{AB2}
+        \tkzDefLine[orthogonal=through B](B,C) \tkzGetPoint{BC3}
+        \tkzInterLL(AB1,AB2)(B,BC3) \tkzGetPoint{S1}
+        %
+        \tkzDefLine[mediator](B,C) \tkzGetPoints{BC1}{BC2}
+        \tkzDefLine[orthogonal=through C](A,C) \tkzGetPoint{AC3}
+        \tkzInterLL(BC1,BC2)(C,AC3) \tkzGetPoint{S2}
+        %
+        \tkzInterCC(S1,B)(S2,C) \tkzGetPoints{Bro1}{Bro2} % two circles
+        \tkzLabelPoint[above right](Bro1){$X$}
+        \tkzDrawSegments[line width=0.2mm](A,Bro1 B,Bro1 C,Bro1)
+        \tkzFillAngle[fill=black!30,size=1](B,A,Bro1)
+        \tkzFillAngle[fill=black!30,size=1](C,B,Bro1)
+        \tkzFillAngle[fill=black!30,size=1](A,C,Bro1)
+        \tkzDrawPolygon[line width=0.4mm](A,B,C)
+        \tkzDrawPoints[size=3,color=black,fill=black!50](Bro1)
     \end{tikzpicture}
 \end{comment}
     \end{center}
