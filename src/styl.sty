@@ -8,12 +8,22 @@
 \directlua{require("styl")}
 
 % --- Ink ----------------------------------------------------------------------
-% One ink besides black. Every color in the book is this green or a tint of it.
+% One color besides black: a dark green for type, lines and solid blocks, and
+% three pastels of the same hue for what lies under text. The pastels carry no
+% black, so they stay light: green type on the darkest of them that goes under
+% text still has a contrast of 5 to 1. No part of a pastel is under 10%, below
+% which a tint may vanish in print.
 \RequirePackage[cmyk]{xcolor}
 \ifszary
     \definecolor{zielen}{cmyk}{0, 0, 0, .68}
+    \definecolor{tlo}{cmyk}{0, 0, 0, .10}
+    \definecolor{tlociemne}{cmyk}{0, 0, 0, .16}
+    \definecolor{zielensrednia}{cmyk}{0, 0, 0, .30}
 \else
     \definecolor{zielen}{cmyk}{.75, 0, .65, .48}
+    \definecolor{tlo}{cmyk}{.12, 0, .104, 0}
+    \definecolor{tlociemne}{cmyk}{.22, 0, .19, 0}
+    \definecolor{zielensrednia}{cmyk}{.38, 0, .33, 0}
 \fi
 % Drawings may ask for red or blue, but they print in the second ink.
 \colorlet{red}{zielen}
@@ -282,9 +292,6 @@
 \renewcommand{\pustastrona}{\global\pustatrue}
 
 % --- Chapters and sections ----------------------------------------------------
-% KDP: a gray tint under 10% may vanish in print, and 16% of the szary gray is 11%.
-\colorlet{tlo}{zielen!16}
-\colorlet{tlociemne}{zielen!27}
 \newlength{\wysokoscpanelu}
 \setlength{\wysokoscpanelu}{2.75in}
 % The tinted panel fills the top of the page into the bleed.
@@ -296,8 +303,8 @@
             \fill[tlo] (0, 0) rectangle (\paperwidth, -\wysokoscpanelu);
             % Turned and pushed up, so that it keeps clear of the title.
             \begin{scope}[shift={(\paperwidth - 1.2in, -.78in)}, rozeta start=213,
-                    rozeta okrag/.style={draw=zielen!45, line width=1.2pt},
-                    rozeta cieciwa/.style={draw=zielen!45, line width=1.2pt},
+                    rozeta okrag/.style={draw=zielensrednia, line width=1.2pt},
+                    rozeta cieciwa/.style={draw=zielensrednia, line width=1.2pt},
                     rozeta punkt/.style={fill=zielen}, rozeta kropka=3pt]
                 #1
             \end{scope}
@@ -373,8 +380,8 @@
     na tle/.style 2 args={colback=#1, right=8pt,
         before upper={\styl@nobreak@nie\let\footnote\odlozprzypis\colorlet{white}{#1}\colorlet{wnetrze}{#2}}},
     wynik/.style={wypowiedz, borderline west={2.6pt}{0pt}{zielen}},
-    glowny wynik/.style={wynik, breakable=false, na tle={tlociemne}{zielen!45}, top=6pt, bottom=6pt},
-    okreslenie/.style={wypowiedz, na tle={tlo}{zielen!30}, top=4pt, bottom=4pt,
+    glowny wynik/.style={wynik, breakable=false, na tle={tlociemne}{zielensrednia}, top=6pt, bottom=6pt},
+    okreslenie/.style={wypowiedz, na tle={tlo}{tlociemne}, top=4pt, bottom=4pt,
         borderline west={.8pt}{0pt}{zielen}, borderline west={.8pt}{1.8pt}{zielen}},
     przyklad/.style={wypowiedz, borderline west={1.6pt}{0pt}{zielen, dotted}},
     zadanie/.style={wypowiedz, left=0pt, top=8pt, bottom=1pt,
