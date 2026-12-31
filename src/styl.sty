@@ -1,0 +1,493 @@
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{styl}[2026/12/31 The look of the book: two typefaces, bars that mean something]
+
+% Option szary prints the book in black only.
+\newif\ifszary
+\DeclareOption{szary}{\szarytrue}
+\ProcessOptions\relax
+\directlua{require("styl")}
+
+% --- Ink ----------------------------------------------------------------------
+% One color besides black: a dark green for type, lines and solid blocks, and
+% three pastels of the same hue for what lies under text. The pastels carry no
+% black, so they stay light: green type on the darkest of them that goes under
+% text still has a contrast of 5 to 1. No part of a pastel is under 10%, below
+% which a tint may vanish in print.
+\RequirePackage[cmyk]{xcolor}
+\ifszary
+    \definecolor{zielen}{cmyk}{0, 0, 0, .68}
+    \definecolor{tlo}{cmyk}{0, 0, 0, .10}
+    \definecolor{tlociemne}{cmyk}{0, 0, 0, .16}
+    \definecolor{zielensrednia}{cmyk}{0, 0, 0, .30}
+\else
+    \definecolor{zielen}{cmyk}{.75, 0, .65, .48}
+    \definecolor{tlo}{cmyk}{.12, 0, .104, 0}
+    \definecolor{tlociemne}{cmyk}{.22, 0, .19, 0}
+    \definecolor{zielensrednia}{cmyk}{.38, 0, .33, 0}
+\fi
+% Drawings may ask for red or blue, but they print in the second ink.
+\colorlet{red}{zielen}
+\colorlet{blue}{zielen}
+
+% --- Packages the chapters need -----------------------------------------------
+\RequirePackage{graphicx}
+\graphicspath{{images/}}
+\RequirePackage{calc}
+\RequirePackage[toc]{appendix}
+\RequirePackage{float}
+\floatplacement{figure}{H}
+\RequirePackage{amsmath}
+\RequirePackage{amssymb}
+\RequirePackage{amsthm}
+\RequirePackage{etoolbox}
+\RequirePackage{fontspec}
+\RequirePackage{unicode-math}
+% The corner kerning of OpenType math fonts pushes subscripts into the letters:
+% P_6 collides and r_b looks like \eta. So it goes.
+\directlua{
+    luatexbase.add_to_callback("luaotfload.patch_font", function(font)
+        for _, glyph in pairs(font.characters) do glyph.mathkern = nil end
+    end, "styl.mathkern")}
+% The chapters write S_\triangle without braces, so the symbol brings its own.
+\AtBeginDocument{\renewcommand{\triangle}{{\bigtriangleup}}}
+% In a line the letters may get up to 3% narrower or wider (microtype's default
+% is 2%); together with the word space set below this spares many hyphens.
+\RequirePackage[stretch=30, shrink=30]{microtype}
+\RequirePackage{enumitem}
+\RequirePackage[explicit]{titlesec}
+\RequirePackage{titletoc}
+\RequirePackage{needspace}
+\RequirePackage{fancyhdr}
+% https://tex.stackexchange.com/questions/22012/hyperref-and-imakeidx-do-not-work-together
+\RequirePackage{imakeidx}
+\RequirePackage[pdfusetitle]{hyperref}
+% add [backref] for links from bib entries to citations
+% add [pdfusetitle] for metadata
+% Every number that leads somewhere is green: references, citations, note marks.
+% Lists of contents and the indexes keep their own colors.
+\hypersetup{colorlinks, allcolors=zielen}
+\newcommand{\bezkoloruodnosnikow}{\hypersetup{linkcolor=.}}
+% Symbols that occur in section titles, for the PDF bookmarks.
+\pdfstringdefDisableCommands{\def\pi{π}}
+\RequirePackage{tikz}
+\RequirePackage{tkz-euclide}
+\usetikzlibrary{calc}
+\RequirePackage{subcaption}
+\RequirePackage{comment}
+
+% --- Drawings -----------------------------------------------------------------
+% KDP asks for lines of at least 0.75 pt and for no transparency.
+\let\pgfsetlinewidthraw\pgfsetlinewidth
+\renewcommand{\pgfsetlinewidth}[1]{\pgfsetlinewidthraw{max(#1, .76bp)}}
+\tikzset{opacity/.code={}, draw opacity/.code={}, fill opacity/.code={}}
+
+% \rozeta[options]{n}{radius}: n points on a circle and all chords between them.
+% Chapter n gets the n-gon, so triangles, quadrilaterals and pentagons
+% (chapters 3, 4 and 5) get their own.
+\newif\ifozdoba
+\tikzset{
+    rozeta okrag/.style={draw=zielen},
+    rozeta cieciwa/.style={draw=zielen},
+    rozeta punkt/.style={fill=zielen},
+    rozeta kropka/.store in=\rozetakropka,
+    rozeta kropka=1.3pt,
+    rozeta start/.store in=\rozetastart,
+    rozeta start=90,
+}
+\newcommand{\rozeta}[3][]{%
+    \begingroup\ozdobatrue
+    \begin{tikzpicture}[#1]
+        \rozetasciezki{#2}{#3}
+    \end{tikzpicture}%
+    \endgroup
+}
+\newcommand{\rozetasciezki}[2]{%
+    \draw[rozeta okrag] (0, 0) circle[radius=#2];
+    \ifnum#1>0
+        \foreach \i in {1, ..., #1} {
+            \coordinate (rozeta-\i) at ({\rozetastart - 360*(\i - 1)/#1}:#2);
+            \ifnum\i>1
+                \pgfmathtruncatemacro{\poprzedni}{\i - 1}
+                \foreach \j in {1, ..., \poprzedni} {
+                    \draw[rozeta cieciwa] (rozeta-\i) -- (rozeta-\j);
+                }
+            \fi
+        }
+        \foreach \i in {1, ..., #1} {
+            \fill[rozeta punkt] (rozeta-\i) circle[radius=\rozetakropka];
+        }
+    \fi
+}
+% Appendix A follows chapter 12, so it gets 13 points, one per Catalan solid.
+\newcounter{rozetaprzesuniecie}
+\newcommand{\ktorarozeta}{\the\numexpr\value{chapter} + \value{rozetaprzesuniecie}\relax}
+\newcommand{\numerrozdzialu}{\rozdzialslownie{\value{chapter}}}
+\pretocmd{\appendix}{%
+    \setcounter{rozetaprzesuniecie}{\value{chapter}}%
+    \renewcommand{\numerrozdzialu}{\appendixname\ \thechapter}%
+}{}{}
+
+% --- Running heads ------------------------------------------------------------
+\pagestyle{fancy}
+\fancyhf{}
+\let\@mkboth\@gobbletwo
+% A chapter title appears in the head only up to its colon.
+\def\przeddwukropkiem#1:#2\@nil{\def\krotkitytul{#1}}
+\renewcommand{\chaptermark}[1]{%
+    \przeddwukropkiem#1:\@nil
+    \expandafter\oznaczobie\expandafter{\krotkitytul}}
+\newcommand{\oznaczobie}[1]{\markboth{#1}{#1}}
+\renewcommand{\sectionmark}[1]{\markright{#1}}
+% \zmiesc{width}{wide version}{narrow version}: the first one that fits,
+% or else the narrow one squeezed, so that no head reaches the trimmed edge.
+\newcommand{\zmiesc}[3]{%
+    \sbox\z@{#2}%
+    \ifdim\wd\z@>\dimexpr#1\relax
+        \sbox\z@{#3}%
+        \ifdim\wd\z@>\dimexpr#1\relax
+            \sbox\z@{\resizebox{\dimexpr#1\relax}{\height}{#3}}%
+        \fi
+    \fi
+    \usebox\z@
+}
+
+% --- Titles -------------------------------------------------------------------
+% \tytulzpodtytulem{title command}{subtitle font}{Title: subtitle}: what follows
+% the colon goes to a line of its own.
+% A title at the bottom of a page keeps at least two lines of text with it.
+\newcommand{\sectionbreak}{\Needspace*{6\baselineskip}}
+\newcommand{\subsectionbreak}{\Needspace*{5\baselineskip}}
+\newcommand{\subsubsectionbreak}{\Needspace*{4\baselineskip}}
+\def\rozetnijtytul#1:#2:#3\@nil{\def\glowny{#1}\def\podtytul{#2}}
+\newcommand{\tytulzpodtytulem}[3]{%
+    \rozetnijtytul#3::\@nil
+    #1{\glowny}%
+    \ifx\podtytul\@empty\else{#2\ignorespaces\podtytul\par}\fi
+}
+
+% A page left blank before a chapter has no head; a look may decorate it.
+\newcommand{\pustastrona}{}
+\renewcommand{\cleardoublepage}{\clearpage
+    \ifodd\value{page}\else
+        \thispagestyle{empty}\null\pustastrona\newpage
+    \fi}
+
+% --- Contents -----------------------------------------------------------------
+\contentsmargin{22pt}
+% Titles in the contents are not hyphenated, so they need not be justified.
+\newcommand{\bezdzielenia}{\advance\rightskip 0pt plus 5em\relax \hyphenpenalty=10000 }
+
+% --- Pages --------------------------------------------------------------------
+% The lines of a full page fill the text block exactly: the line spacing follows
+% from the height of the block and from the number of lines.
+\newcommand{\wierszynastronie}{38}
+% The page number in the foot stays inside the printer's safe area.
+\setlength{\footskip}{.35in}
+\AtBeginDocument{\linespread{\fpeval{
+    (\textheight - \topskip)/((\wierszynastronie - 1)*\f@baselineskip)}}\selectfont}
+% Facing pages end level: a page that is a little short stretches the space around
+% its titles, formulas and boxes. A page that is short by more (a drawing or a box
+% did not fit) keeps its spacing, and the rest is left at the bottom, above the notes.
+\newif\ifdopelna
+\let\styl@makecol\@makecol
+\def\@makecol{%
+    \directlua{styl.dopelna()}%
+    \ifdopelna\else\skip\footins=\glueexpr\skip\footins + 0pt plus 1fil\relax\fi
+    \styl@makecol}
+\def\@textbottom{\ifdopelna\else\vskip\z@ \@plus.0001fil\fi}
+\let\@texttop\relax
+
+% --- Text ---------------------------------------------------------------------
+\tolerance=600
+\setlength{\emergencystretch}{2.5em}
+% Lines may not squeeze the space around + and - out of formulas.
+\AtBeginDocument{\medmuskip=4mu plus 2mu minus 1.5mu\relax}
+\clubpenalty=9000
+\widowpenalty=9000
+% A list, a centered drawing or a proof stays on the page of the line before it.
+\@beginparpenalty=\@M
+% A line that ends with a colon stays on the page of what it announces. A box
+% learns it from \styl@pozapowiedzi and then behaves as it does below a title.
+\directlua{styl.zapowiedzi()}
+\newcommand{\styl@pozapowiedzi}{%
+    \ifhmode\par\fi
+    \ifnum\directlua{styl.czyzapowiedz()}=1
+        \styl@nobreak@tak
+        \addvspace{9pt plus 3pt minus 2pt}%
+    \fi}
+\newcommand{\styl@nobreak@tak}{\let\if@nobreak\iftrue}
+\newcommand{\styl@nobreak@nie}{\let\if@nobreak\iffalse}
+% Names are hyphenated only as a last resort (see styl.lua).
+\directlua{styl.nazwiska(800)}
+% A formula in the text breaks at = rather than at + or -.
+\binoppenalty=3000
+% Fraction bars, root bars and overlines of the math font are 0.74 pt at text size;
+% the printer asks for lines of 0.75 pt or more.
+\newcommand{\styl@kreski}{\styl@kreska\displaystyle \styl@kreska\crampeddisplaystyle
+    \styl@kreska\textstyle \styl@kreska\crampedtextstyle}
+\newcommand{\styl@kreska}[1]{%
+    \ifdim\Umathfractionrule#1<.75pt \Umathfractionrule#1=.75pt \fi
+    \ifdim\Umathradicalrule#1<.75pt \Umathradicalrule#1=.75pt \fi
+    \ifdim\Umathoverbarrule#1<.75pt \Umathoverbarrule#1=.75pt \fi
+    \ifdim\Umathunderbarrule#1<.75pt \Umathunderbarrule#1=.75pt \fi}
+\AtBeginDocument{\everymath\expandafter{\the\everymath \styl@kreski}%
+    \everydisplay\expandafter{\the\everydisplay \styl@kreski}}
+% Equation numbers look like the other numbers one searches by.
+\def\tagform@#1{\maketag@@@{\sffamily\small\color{zielen}(\ignorespaces#1\unskip\@@italiccorr)}}
+% \powtarzajznaki: a formula broken at a sign repeats the sign on the next line.
+\newcommand{\powtarzajznaki}{\directlua{styl.powtarzajznaki()}}
+% \poprawiajwiersze{s, tw}: on the way in, hyphens in ranges of pages and years
+% become dashes, and ties follow the listed abbreviations. See styl.lua.
+\newcommand{\poprawiajwiersze}[1]{\AtBeginDocument{\directlua{styl.poprawiajwiersze("#1")}}}
+\AtBeginEnvironment{thebibliography}{\small}
+\newcommand{\loremipsum}{Lorem ipsum dolor sit amet, consectetur adipiscing elit. Suspendisse nisl purus, ultricies et ante quis, iaculis imperdiet justo. Proin tristique turpis a tortor eleifend lobortis. Vestibulum odio nisi, tempor sed scelerisque ac, aliquet a lorem. Proin ullamcorper nibh eget augue placerat lobortis. Quisque ac commodo libero, fringilla dictum purus. Proin nec massa vitae lorem eleifend lacinia. Praesent rhoncus ultricies ullamcorper. Fusce vel viverra purus, nec rhoncus massa. Etiam nisl lorem, cursus vel est sit amet, mattis venenatis magna. Vestibulum id risus sit amet nisi congue ultrices id nec ex. }
+
+\RequirePackage{tcolorbox}
+\tcbuselibrary{skins, breakable}
+
+% --- Type ---------------------------------------------------------------------
+% XCharter has no accented letters for ancient Greek.
+\directlua{luaotfload.add_fallback("styl-greka",
+    {"LibertinusSerif-Regular.otf:mode=node;script=grek;"})}
+% The space between words stretches a quarter more and shrinks a tenth more than
+% the font says: with the wider limits of letter widths set for microtype above
+% this halves the number of hyphenated words, and the lines stay as even.
+\setmainfont{XCharter}[
+    Extension=.otf, UprightFont=*-Roman, ItalicFont=*-Italic,
+    BoldFont=*-Bold, BoldItalicFont=*-BoldItalic,
+    Scale=.96, WordSpace={1, 1.25, 1.1}, RawFeature={fallback=styl-greka}]
+\setsansfont{FiraSans}[
+    Extension=.otf, UprightFont=*-Regular, ItalicFont=*-Italic,
+    BoldFont=*-SemiBold, BoldItalicFont=*-SemiBoldItalic, Scale=.92]
+\setmathfont{XCharter-Math.otf}[Scale=.96]
+\AtBeginDocument{%
+    \setlength{\abovedisplayskip}{7pt plus 3pt minus 3pt}%
+    \setlength{\belowdisplayskip}{7pt plus 3pt minus 3pt}%
+    \setlength{\abovedisplayshortskip}{3pt plus 2pt}%
+    \setlength{\belowdisplayshortskip}{6pt plus 2pt minus 2pt}}
+
+% --- Heads: a big page number standing on a thick rule ------------------------
+\addtolength{\topmargin}{-6pt}
+\addtolength{\headheight}{6pt}
+\newcommand{\numerstrony}{{\sffamily\bfseries\fontsize{17}{17}\selectfont\color{zielen}\thepage}}
+\newcommand{\pagina}[1]{%
+    \zmiesc{.86\textwidth}{\sffamily\small#1}{\sffamily\footnotesize#1}}
+\fancyhead[LE]{\numerstrony\hspace{9pt}\pagina{\leftmark}}
+\fancyhead[RO]{\pagina{\rightmark}\hspace{9pt}\numerstrony}
+\renewcommand{\headrule}{\vspace{2pt}{\color{zielen}\hrule height 1.8pt}\vspace{-3.8pt}}
+\fancypagestyle{plain}{\fancyhf{}\renewcommand{\headrule}{}\fancyfoot[LE, RO]{\numerstrony}}
+
+% Thumb index: a tab on the outer edge that moves down with every chapter. It
+% runs into the bleed, and carries no text because the edge is cut off there.
+\newcommand{\zakladka}{%
+    \ifnum\ktorarozeta>0
+        \begin{tikzpicture}[overlay, x=1pt, y=1pt]
+            \pgfmathsetmacro{\gora}{-.8*72.27 - (\ktorarozeta - 1)*42.5}
+            \ifodd\value{page}
+                \fill[zielen] (\paperwidth - 24pt, \gora) rectangle +(24pt, -36);
+            \else
+                \fill[zielen] (0, \gora) rectangle +(24pt, -36);
+            \fi
+        \end{tikzpicture}%
+    \fi}
+\newif\ifzakladki
+\newif\ifpusta
+\AddToHook{shipout/foreground}{%
+    \ifpusta\global\pustafalse\else\ifzakladki\put(0, 0){\zakladka}\fi\fi}
+\renewcommand{\pustastrona}{\global\pustatrue}
+
+% --- Chapters and sections ----------------------------------------------------
+\newlength{\wysokoscpanelu}
+\setlength{\wysokoscpanelu}{2.75in}
+% The tinted panel fills the top of the page into the bleed.
+\newcommand{\panel}[1]{%
+    \AddToHookNext{shipout/background}{\put(0, 0){%
+        \ozdobatrue
+        \begin{tikzpicture}[overlay]
+            \clip (0, 0) rectangle (\paperwidth, -\wysokoscpanelu);
+            \fill[tlo] (0, 0) rectangle (\paperwidth, -\wysokoscpanelu);
+            % Turned and pushed up, so that it keeps clear of the title.
+            \begin{scope}[shift={(\paperwidth - 1.2in, -.78in)}, rozeta start=213,
+                    rozeta okrag/.style={draw=zielensrednia, line width=1.2pt},
+                    rozeta cieciwa/.style={draw=zielensrednia, line width=1.2pt},
+                    rozeta punkt/.style={fill=zielen}, rozeta kropka=3pt]
+                #1
+            \end{scope}
+        \end{tikzpicture}}}}
+\newcommand{\otwarcie}[2]{%
+    \vbox to \dimexpr\wysokoscpanelu - .8in - 24pt\relax{%
+        \raggedright\sffamily
+        {\fontsize{58}{50}\bfseries\color{zielen}#1\par}%
+        \vfill
+        \tytulzpodtytulem{\tytulrozdzialu}{\large}{#2}}}
+\newcommand{\tytulrozdzialu}[1]{{\fontsize{22}{25}\selectfont\bfseries#1\par}}
+\titleformat{\chapter}[block]{\normalfont}{}{0pt}
+    {\global\zakladkitrue\panel{\rozetasciezki{\ktorarozeta}{1.42in}}\otwarcie{\thechapter}{#1}}
+    [\sekcjerozdzialu]
+\titleformat{name=\chapter, numberless}[block]{\normalfont}{}{0pt}
+    {\global\zakladkifalse\panel{\draw[rozeta okrag] (0, 0) circle[radius=1.42in];}\otwarcie{\strut}{#1}}
+    [\oznaczobie{#1}]
+\titlespacing*{\chapter}{0pt}{0pt}{26pt plus 4pt}
+\titlespacing*{name=\chapter, numberless}{0pt}{0pt}{46pt plus 4pt}
+% Below the panel stands a list of the sections of the chapter.
+\RequirePackage{multicol}
+\newcommand{\sekcjerozdzialu}{%
+    \vspace{16pt}%
+    \startcontents[rozdzial]%
+    \begingroup
+        \setlength{\columnsep}{16pt}\setlength{\multicolsep}{0pt}%
+        \bezkoloruodnosnikow
+        \begin{multicols}{2}\raggedcolumns\raggedright\hyphenpenalty=10000 \sffamily\footnotesize
+            \printcontents[rozdzial]{r-}{1}[1]{}%
+        \end{multicols}%
+    \endgroup}
+\titlecontents{r-section}[21pt]{\bezdzielenia}{\color{zielen}\bfseries\contentslabel{21pt}\color{black}\mdseries}{}
+    {\enspace\textcolor{zielen}{\thecontentspage}}
+\pretocmd{\chapter}{\ifcsname c@ttl@toc@rozdzial\endcsname\stopcontents[rozdzial]\fi}{}{}
+% The number of a section stands on a solid block, like the tab on the edge of the page.
+\titleformat{\section}{\sffamily\bfseries\Large\raggedright\color{zielen}}
+    {{\fboxsep=3.5pt\colorbox{zielen}{\textcolor{white}{\thesection}}}}{.6em}{#1}
+\titlespacing*{\section}{0pt}{22pt plus 7pt minus 4pt}{7pt plus 2pt minus 1pt}
+\titleformat{\subsection}{\sffamily\bfseries\raggedright}{\textcolor{zielen}{\thesubsection}}{.6em}{#1}
+\titlespacing*{\subsection}{0pt}{16pt plus 5pt minus 3pt}{4pt plus 2pt minus 1pt}
+% The fourth level is bold: light, it read as a line of text.
+\titleformat{\subsubsection}{\sffamily\bfseries\small\raggedright}{\textcolor{zielen}{\thesubsubsection}}{.6em}{#1}
+\titlespacing*{\subsubsection}{0pt}{12pt plus 4pt minus 2pt}{3pt plus 1pt}
+% A \subsubsection that stands directly under a \section, with no \subsection
+% above it, is a subsection in all but name: it is set and numbered as one, and
+% so are the ones that follow it until the next real \subsection.
+\newif\ifstyl@awans
+\let\styl@subsection\subsection
+\let\styl@subsubsection\subsubsection
+\renewcommand{\subsection}{\global\styl@awansfalse\styl@subsection}
+\renewcommand{\subsubsection}{%
+    \ifnum\c@subsection=\z@ \global\styl@awanstrue\fi
+    \ifstyl@awans \expandafter\styl@subsection \else \expandafter\styl@subsubsection \fi}
+
+% --- Statements: the bar tells what kind of statement it is -------------------
+% solid bar: result; double bar: definition; dotted bar: example;
+% short bar on top: something to do. A theorem stands on the darker tint,
+% a definition or an axiom on the lighter one.
+% The whole head is green, the kind and number bold, the name light and in
+% parentheses, so that the name does not run into the text that follows it.
+\newcommand{\nowerodzaje}[2]{%
+    \newtheoremstyle{#1}{0pt}{0pt}{\normalfont}{0pt}{\sffamily\bfseries\small\color{#2}}{}{.7em}
+        {\thmname{##1}\thmnumber{ ##2}\thmnote{\enspace\mdseries(##3)}}}
+\nowerodzaje{wynik}{zielen}
+\nowerodzaje{okreslenie}{zielen}
+\nowerodzaje{zadanie}{zielen}
+\nowerodzaje{przyklad}{zielen}
+% A footnote in a statement goes to the foot of the page, not of its box.
+\let\odlozone\@empty
+\newcommand{\odlozprzypis}[1]{\footnotemark
+    \xappto\odlozone{\noexpand\footnotetext[\the\value{footnote}]{\unexpanded{#1}}}}
+\newcommand{\podpudelkiem}[1]{\par
+    \ifx\odlozone\@empty\else\nobreak\odlozone\global\let\odlozone\@empty\fi
+    \nointerlineskip\addvspace{#1}}
+\tcbset{
+    wypowiedz/.style={enhanced, breakable, lines before break=3, height fixed for=none, frame hidden, boxrule=0pt, boxsep=0pt,
+        arc=0pt, outer arc=0pt, colback=white, parbox=false,
+        left=10pt, right=0pt, top=1.5pt, bottom=1.5pt,
+        code={\styl@pozapowiedzi}, before nobreak={\nointerlineskip\lineskip\z@skip\noindent},
+        before upper={\styl@nobreak@nie\let\footnote\odlozprzypis},
+        before skip=9pt plus 3pt minus 2pt, after={\podpudelkiem{9pt plus 3pt minus 2pt}}},
+    % Labels in drawings sit on white: inside a tinted box white has to mean the
+    % tint, and a tinted polygon has to be darker than the box.
+    na tle/.style 2 args={colback=#1, right=8pt,
+        before upper={\styl@nobreak@nie\let\footnote\odlozprzypis\colorlet{white}{#1}\colorlet{wnetrze}{#2}}},
+    wynik/.style={wypowiedz, borderline west={2.6pt}{0pt}{zielen}},
+    glowny wynik/.style={wynik, breakable=false, na tle={tlociemne}{zielensrednia}, top=6pt, bottom=6pt},
+    okreslenie/.style={wypowiedz, na tle={tlo}{tlociemne}, top=4pt, bottom=4pt,
+        borderline west={.8pt}{0pt}{zielen}, borderline west={.8pt}{1.8pt}{zielen}},
+    przyklad/.style={wypowiedz, borderline west={1.6pt}{0pt}{zielen, dotted}},
+    zadanie/.style={wypowiedz, left=0pt, top=8pt, bottom=1pt,
+        overlay unbroken and first={
+            \fill[zielen] (frame.north west) rectangle +(34pt, -2.4pt);}},
+}
+\AtBeginDocument{%
+    \tcolorboxenvironment{theorem}{glowny wynik}%
+    \forcsvlist{\ubierz{wynik}}{proposition, lemma, corollary, conjecture, euclidelement}%
+    \forcsvlist{\ubierz{okreslenie}}{definition, axiom}%
+    \forcsvlist{\ubierz{zadanie}}{problem, geoconstruction, exercise, integral}%
+    \forcsvlist{\ubierz{przyklad}}{example, warning, tobedone}}
+\newcommand{\ubierz}[2]{\tcolorboxenvironment{#2}{#1}}
+\renewenvironment{proof}[1][\proofname]{%
+    \par\pushQED{\qed}\normalfont\trivlist
+    \item[\hskip\labelsep\sffamily\bfseries\small\color{zielen}#1]\ignorespaces
+}{\popQED\endtrivlist}
+\renewcommand{\qedsymbol}{\textcolor{zielen}{\rule{5.5pt}{5.5pt}}}
+\newcommand{\znakdozrobienia}{\textcolor{zielen}{\sffamily\bfseries(!)}}
+
+% --- Drawings: black lines, green circles --------------------------------------
+\tkzSetUpCircle[color=zielen]
+% Angle marks are green too, and a polygon is tinted. The tint lies on a layer
+% below the drawing, so it never covers what was drawn before the polygon.
+\pgfdeclarelayer{wnetrza}
+\pgfsetlayers{wnetrza, main}
+\colorlet{wnetrze}{tlo}
+\let\styl@polygon\tkz@DrawPolygon
+\def\tkz@DrawPolygon[#1](#2){%
+    \begin{pgfonlayer}{wnetrza}\tkz@FillPolygon[wnetrze](#2)\end{pgfonlayer}%
+    \styl@polygon[#1](#2)}
+\let\styl@markangle\tkz@MarkAngle
+\def\tkz@MarkAngle[#1]{\styl@markangle[color=zielen, mkcolor=zielen, #1]}
+\let\styl@rightangle\tkz@MarkRightAngle
+\def\tkz@MarkRightAngle[#1]{\styl@rightangle[color=zielen, #1]}
+% A drawing that is not there yet shows three dots, like the other gaps in the text.
+\tikzset{every picture/.append style={execute at end picture={%
+    \ifpgf@relevantforpicturesize\ifdim\pgf@picmaxx<\pgf@picminx \node {\dots};\fi\fi}}}
+
+% --- Lists, captions, notes ---------------------------------------------------
+\setlist{nosep, topsep=3pt plus 2pt minus 1pt, leftmargin=26pt}
+\setlist[itemize]{label={\textcolor{zielen}{\rule[.18ex]{3.6pt}{3.6pt}}}, leftmargin=*}
+\setlist[itemize, 2]{label={\textcolor{zielen}{\rule[.52ex]{4.6pt}{.9pt}}}}
+\setlist[enumerate]{font=\sffamily\bfseries\small\color{zielen}}
+\captionsetup{font={small, sf}, labelfont={bf, color=zielen}, labelsep=quad, skip=6pt}
+\renewcommand{\@makefnmark}{\hbox{\@textsuperscript{\normalfont\color{zielen}\@thefnmark}}}
+\renewcommand{\footnoterule}{\vspace{-3pt}{\color{zielen}\hrule height .8pt width 48pt}\vspace{4pt}}
+
+% --- Contents, bibliography, indexes ------------------------------------------
+\titlecontents{chapter}[24pt]{\addvspace{9pt plus 2pt}\sffamily\bfseries\bezdzielenia}
+    {\color{zielen}\contentslabel{24pt}}{\hspace{-24pt}}{\hfill\contentspage}
+\titlecontents{section}[24pt]{\small}{\contentslabel[\textcolor{zielen}{\sffamily\thecontentslabel}]{24pt}}{}{\hfill\contentspage}
+\titlecontents*{subsection}[24pt]{\footnotesize\bezdzielenia}{}{}
+    {~\textcolor{zielen}{\sffamily\thecontentspage}}[~\hspace{.2em}\textperiodcentered{} \hspace{.2em}]
+\AtBeginEnvironment{theindex}{\small\raggedright\bezkoloruodnosnikow}
+\pretocmd{\tableofcontents}{\begingroup\bezkoloruodnosnikow}{}{}
+\apptocmd{\tableofcontents}{\endgroup}{}{}
+\renewcommand{\@biblabel}[1]{\textcolor{zielen}{\sffamily[#1]}}
+% The entries get keys that makeindex can sort (see styl.lua), and skorowidz.ist
+% puts a letter above every group.
+\let\styl@haslo\imki@wrindexentrysplit
+\renewcommand{\imki@wrindexentrysplit}[3]{%
+    \edef\styl@klucz{\directlua{styl.klucz("\luaescapestring{\detokenize{#2}}")}}%
+    \expandafter\styl@haslo@\expandafter{\styl@klucz}{#1}{#3}}
+\newcommand{\styl@haslo@}[3]{\styl@haslo{#2}{#1}{#3}}
+\newcommand{\literaskorowidza}[1]{\ifblank{#1}{}{%
+    \par{\sffamily\bfseries\normalsize\color{zielen}#1}\par\nobreak\vskip 1pt}}
+
+% --- Title page ---------------------------------------------------------------
+\renewcommand{\maketitle}{%
+    \begin{titlepage}
+        \AddToHookNext{shipout/background}{\put(0, 0){%
+            \begin{tikzpicture}[overlay]
+                \clip (0, 0) rectangle (\paperwidth, -\paperheight);
+                \fill[tlo] (0, 0) rectangle (\paperwidth, -\paperheight);
+                \begin{scope}[shift={(\paperwidth - 1.5in, -\paperheight + 2.2in)},
+                        rozeta okrag/.style={draw=zielen, line width=1.2pt},
+                        rozeta cieciwa/.style={draw=zielen, line width=1.2pt},
+                        rozeta kropka=4pt]
+                    \rozetasciezki{12}{3.1in}
+                \end{scope}
+            \end{tikzpicture}}}
+        \raggedright\sffamily
+        \vspace*{12pt}
+        {\large\@author\par}
+        \vspace{26pt}
+        {\fontsize{36}{40}\selectfont\bfseries\color{zielen}\@title\par}
+    \end{titlepage}}
+
+% The drawings in the chapters sit in comment environments: show them. This
+% comes last, because tcolorbox loads verbatim, which hides comments again.
+\includecomment{comment}
+\endinput
