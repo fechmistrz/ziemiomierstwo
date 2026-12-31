@@ -139,10 +139,10 @@
 % --- Titles -------------------------------------------------------------------
 % \tytulzpodtytulem{title command}{subtitle font}{Title: subtitle}: what follows
 % the colon goes to a line of its own.
-% No title is left alone at the bottom of a page.
-\newcommand{\sectionbreak}{\Needspace*{7\baselineskip}}
-\newcommand{\subsectionbreak}{\Needspace*{6\baselineskip}}
-\newcommand{\subsubsectionbreak}{\Needspace*{5\baselineskip}}
+% A title at the bottom of a page keeps at least two lines of text with it.
+\newcommand{\sectionbreak}{\Needspace*{6\baselineskip}}
+\newcommand{\subsectionbreak}{\Needspace*{5\baselineskip}}
+\newcommand{\subsubsectionbreak}{\Needspace*{4\baselineskip}}
 \def\rozetnijtytul#1:#2:#3\@nil{\def\glowny{#1}\def\podtytul{#2}}
 \newcommand{\tytulzpodtytulem}[3]{%
     \rozetnijtytul#3::\@nil
@@ -166,6 +166,8 @@
 % The lines of a full page fill the text block exactly: the line spacing follows
 % from the height of the block and from the number of lines.
 \newcommand{\wierszynastronie}{42}
+% The page number in the foot stays inside the printer's safe area.
+\setlength{\footskip}{.35in}
 \AtBeginDocument{\linespread{\fpeval{
     (\textheight - \topskip)/((\wierszynastronie - 1)*\f@baselineskip)}}\selectfont}
 % Facing pages end level: a page that is a little short stretches the space around
@@ -200,8 +202,21 @@
     \fi}
 \newcommand{\styl@nobreak@tak}{\let\if@nobreak\iftrue}
 \newcommand{\styl@nobreak@nie}{\let\if@nobreak\iffalse}
+% Names are hyphenated only as a last resort (see styl.lua).
+\directlua{styl.nazwiska(800)}
 % A formula in the text breaks at = rather than at + or -.
 \binoppenalty=3000
+% Fraction bars, root bars and overlines of the math font are 0.74 pt at text size;
+% the printer asks for lines of 0.75 pt or more.
+\newcommand{\styl@kreski}{\styl@kreska\displaystyle \styl@kreska\crampeddisplaystyle
+    \styl@kreska\textstyle \styl@kreska\crampedtextstyle}
+\newcommand{\styl@kreska}[1]{%
+    \ifdim\Umathfractionrule#1<.75pt \Umathfractionrule#1=.75pt \fi
+    \ifdim\Umathradicalrule#1<.75pt \Umathradicalrule#1=.75pt \fi
+    \ifdim\Umathoverbarrule#1<.75pt \Umathoverbarrule#1=.75pt \fi
+    \ifdim\Umathunderbarrule#1<.75pt \Umathunderbarrule#1=.75pt \fi}
+\AtBeginDocument{\everymath\expandafter{\the\everymath \styl@kreski}%
+    \everydisplay\expandafter{\the\everydisplay \styl@kreski}}
 % \powtarzajznaki: a formula broken at a sign repeats the sign on the next line.
 \newcommand{\powtarzajznaki}{\directlua{styl.powtarzajznaki()}}
 % \poprawiajwiersze{s, tw}: on the way in, hyphens in ranges of pages and years
@@ -335,7 +350,7 @@
     \ifx\odlozone\@empty\else\nobreak\odlozone\global\let\odlozone\@empty\fi
     \nointerlineskip\addvspace{#1}}
 \tcbset{
-    wypowiedz/.style={enhanced, breakable, lines before break=3, frame hidden, boxrule=0pt, boxsep=0pt,
+    wypowiedz/.style={enhanced, breakable, lines before break=3, height fixed for=none, frame hidden, boxrule=0pt, boxsep=0pt,
         arc=0pt, outer arc=0pt, colback=white, parbox=false,
         left=10pt, right=0pt, top=1.5pt, bottom=1.5pt,
         code={\styl@pozapowiedzi}, before nobreak={\nointerlineskip\lineskip\z@skip\noindent},

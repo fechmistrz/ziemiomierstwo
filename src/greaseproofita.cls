@@ -25,6 +25,9 @@
 \RequirePackage{styl}
 % No line ends with "p."; \powtorz repeats a sign in the Polish book only.
 \poprawiajwiersze{p}
+% The same space after a full stop as between words, as Italian printers set it.
+\frenchspacing
+\hypersetup{pdflang=it}
 \newcommand{\powtorz}[1]{}
 
 \newcounter{counter}

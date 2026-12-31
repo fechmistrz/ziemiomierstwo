@@ -22,14 +22,13 @@ fuks() {
 NE geometry: seen but not revealed by Gauss, and developed in all its glory by Bolyai and Lobachevsky.
 
 ## Wygląd książki
-Wybiera go opcja klasy w `src/ziemiomierstwo.tex`:
-```
-\documentclass[klasyka]{greaseproof}
-```
-- `klasyka`: jedna oś, kapitaliki, prawie bez zieleni;
-- `podrecznik`: dwa kroje pisma, kreski na marginesie mówią, czym jest wypowiedź;
-- `almanach`: fryzy, słońca i księżyc, wszystko z trójkątów i kół.
+Jeden styl, podręcznikowy: STIX Two i Fira Sans, a kreski na marginesie mówią, czym jest wypowiedź.
+- `src/styl.sty`: cały wygląd. Tam jest jedyna definicja zieleni i liczba wierszy na stronie (`\wierszynastronie`).
+- `src/styl.lua`: to, czego sam TeX nie robi. Powtarza znak we wzorze złamanym między wierszami, wyrównuje dół stron, układa skorowidz po polsku, stawia półpauzy w zakresach stron i lat.
+- `src/skorowidz.ist`: litery nad grupami haseł w skorowidzu.
 
-Dopisane `szary` (na przykład `[almanach, szary]`) zamienia zieleń na szarość, do druku samą czernią.
-To, co wspólne, jest w `src/styl-wspolny.sty` (tam też jedyna definicja zieleni), reszta w `src/styl-*.sty`.
-Kroje pisma pochodzą z pełnego TeX Live.
+Opcja `szary` zamienia zieleń na szarość, do druku samą czernią:
+```
+\documentclass[szary]{greaseproof}
+```
+Kroje pisma pochodzą z pełnego TeX Live. Skorowidz buduje `makeindex` wywoływany przez LaTeX-a, więc wystarczy `make`.

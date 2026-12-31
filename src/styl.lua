@@ -6,42 +6,35 @@ styl = styl or {}
 -- that would need more (a drawing or a box did not fit) is left short instead.
 styl.rozciagniecie = 1.6
 function styl.dopelna()
-    local klej = node.id("glue")
+    local klej, pudla = node.id("glue"), { [node.id("hlist")] = true, [node.id("vlist")] = true, [node.id("rule")] = true }
     local b = tex.box[255]
     local tak = false
-    if b and b.glue_sign == 2 then
-        tak = true
-    elseif b and b.glue_sign == 1 and b.glue_order == 0 then
-        local calosc, ogon = 0, {}
+    if b and not (b.glue_sign == 1 and b.glue_order > 0) then
+        local rozciaganie = 0
         for n in node.traverse_id(klej, b.list) do
-            if n.stretch_order == 0 then calosc = calosc + n.stretch end
+            if n.stretch_order == 0 then rozciaganie = rozciaganie + n.stretch end
         end
-        -- A title that moved to the next page leaves stretchable glue at the foot.
-        -- It must not swallow the stretch that belongs inside the page.
+        local zwykla = node.vpack(node.copy_list(b.list))
+        local brak = b.height + b.depth - zwykla.height - zwykla.depth
+        node.free(zwykla)
+        -- Space below the last line is not part of the page: a title that moved to
+        -- the next page leaves its skip there. Count it as missing and take it out.
         local n = node.tail(b.list)
-        while n and n.id == klej do
-            if n.stretch_order == 0 and n.stretch > 0 then
-                ogon[#ogon + 1] = n
-                calosc = calosc - n.stretch
+        while n and not pudla[n.id] do
+            if n.id == klej then
+                brak = brak + n.width
+                if n.stretch_order == 0 then rozciaganie = rozciaganie - n.stretch end
+                n.width, n.stretch, n.shrink = 0, 0, 0
             end
             n = n.prev
         end
-        local brak = b.glue_set * (calosc + styl.suma(ogon))
-        if calosc > 0 and brak <= styl.rozciagniecie * calosc then
-            tak = true
-            for _, o in ipairs(ogon) do o.stretch = 0 end
-        end
+        tak = brak <= 0 or (rozciaganie > 0 and brak <= styl.rozciagniecie * rozciaganie)
     end
     if styl.sledz then
         texio.write_nl("log", string.format("STRONA %d %s sign=%d order=%d set=%.3f",
             tex.count[0], tak and "pelna" or "krotka", b.glue_sign, b.glue_order, b.glue_set))
     end
     tex.sprint(tak and "\\dopelnatrue" or "\\dopelnafalse")
-end
-function styl.suma(kleje)
-    local s = 0
-    for _, k in ipairs(kleje) do s = s + k.stretch end
-    return s
 end
 
 -- A line that ends with a colon announces what follows: no page ends after it.
@@ -88,6 +81,28 @@ function styl.powtarzajznaki()
         end
         return head
     end, "styl.powtarzajznaki")
+end
+
+-- Names -----------------------------------------------------------------------
+-- A word that begins with a capital letter is mostly a name, and foreign names
+-- break badly by Polish or Italian rules. Such a word is hyphenated only to save
+-- a line from being very loose.
+function styl.nazwiska(kara)
+    local dzielenie, glif, kern = node.id("disc"), node.id("glyph"), node.id("kern")
+    luatexbase.add_to_callback("pre_linebreak_filter", function(head)
+        for d in node.traverse_id(dzielenie, head) do
+            if d.subtype == 3 then
+                local n, pierwszy = d.prev, nil
+                while n and (n.id == glif or n.id == dzielenie or (n.id == kern and n.subtype == 0)) do
+                    if n.id == glif then pierwszy = n end
+                    n = n.prev
+                end
+                local mala = pierwszy and tex.getlccode(pierwszy.char)
+                if mala and mala ~= 0 and mala ~= pierwszy.char then d.penalty = kara end
+            end
+        end
+        return head
+    end, "styl.nazwiska")
 end
 
 -- Index -----------------------------------------------------------------------

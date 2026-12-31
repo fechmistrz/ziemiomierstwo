@@ -31,6 +31,7 @@
 % a sign repeats the sign on the next line (\powtorz does it by hand in displays).
 \poprawiajwiersze{s, tw, np, ok, św}
 \powtarzajznaki
+\hypersetup{pdflang=pl}
 \newcommand{\powtorz}[1]{#1}
 
 \newcounter{counter}
