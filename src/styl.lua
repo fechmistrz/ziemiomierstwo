@@ -154,6 +154,8 @@ function styl.poprawiajwiersze(skroty)
         -- \cite[s. 12-14]{...} and (1820-1891)
         wiersz = wiersz:gsub("(\\cite%[)([^%]]*)", function(a, b) return a .. zakresy(b) end)
         wiersz = wiersz:gsub("([ (])(%d%d%d%d?)%-(%d%d%d%d?)([ ),;:.])", "%1%2--%3%4")
+        -- s. 29-36 outside \cite
+        wiersz = wiersz:gsub("([ (]p?[sp]%.[ ~])(%d+)%-(%d+)", "%1%2--%3")
         -- s. 41, tw. Talesa
         for _, wzorzec in ipairs(wzorce) do wiersz = wiersz:gsub(wzorzec, "%1~%2") end
         -- no dash at the start of a line; the hyphen of (Neuberga-)Pedoego stays inside
