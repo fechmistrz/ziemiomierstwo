@@ -18,6 +18,18 @@
 ]{geometry}
 
 \RequirePackage[italian]{babel}
+% TeXGyrePagellaX has no Cyrillic and no accented Greek: set both scripts in Libertinus Serif.
+\babelprovide[import, onchar=fonts]{russian}
+\babelprovide[import, onchar=fonts]{greek}
+\babelfont[russian, greek]{rm}[
+    Extension=.otf,
+    UprightFont=*-Regular,
+    ItalicFont=*-Italic,
+    BoldFont=*-Bold,
+    BoldItalicFont=*-BoldItalic,
+    Scale=MatchLowercase,
+]{LibertinusSerif}
+\RequirePackage[utf8]{inputenc}
 
 % The number of a chapter in words.
 \newcommand{\rozdzialslownie}[1]{Capitolo \ifcase#1\or primo \or secondo \or terzo \or quarto \or quinto \or sesto \or settimo \or ottavo \or nono \or decimo \or undicesimo \or dodicesimo \else #1\fi}
