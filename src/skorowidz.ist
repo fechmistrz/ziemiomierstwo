@@ -1,0 +1,6 @@
+% makeindex style: a letter above every group of the index.
+headings_flag 1
+heading_prefix "\n  \\literaskorowidza{"
+heading_suffix "}\n"
+symhead_positive ""
+numhead_positive ""
