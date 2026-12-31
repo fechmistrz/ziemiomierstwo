@@ -42,7 +42,14 @@ Il testo è ricco di digressioni. % lang-it
 % \input{exercises/olimpiada-polska}
 % \input{exercises/olimpiada-imo}
 
-\bibliographystyle{plain}
+% Nagłówki grup w bibliografii; wstawia je styl ziemiomierstwo.bst.
+\newcommand{\bibgroup}[1]{\par\ifnum\value{enumiv}>0 \addvspace{\bigskipamount}\fi\item[]\hspace*{-\leftmargin}{\large\bfseries #1}\nopagebreak}
+\newcommand{\bibbooks}{\bibgroup{Książki}} % lang-pl
+\newcommand{\bibarticles}{\bibgroup{Artykuły i inne prace}} % lang-pl
+\newcommand{\bibbooks}{\bibgroup{Libri}} % lang-it
+\newcommand{\bibarticles}{\bibgroup{Articoli e altri lavori}} % lang-it
+
+\bibliographystyle{ziemiomierstwo}
 \bibliography{ziemiomierstwo}{}
 
 \raggedright
