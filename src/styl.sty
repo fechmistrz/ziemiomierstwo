@@ -50,7 +50,9 @@
     end, "styl.mathkern")}
 % The chapters write S_\triangle without braces, so the symbol brings its own.
 \AtBeginDocument{\renewcommand{\triangle}{{\bigtriangleup}}}
-\RequirePackage{microtype}
+% In a line the letters may get up to 3% narrower or wider (microtype's default
+% is 2%); together with the word space set below this spares many hyphens.
+\RequirePackage[stretch=30, shrink=30]{microtype}
 \RequirePackage{enumitem}
 \RequirePackage[explicit]{titlesec}
 \RequirePackage{titletoc}
@@ -178,7 +180,7 @@
 % --- Pages --------------------------------------------------------------------
 % The lines of a full page fill the text block exactly: the line spacing follows
 % from the height of the block and from the number of lines.
-\newcommand{\wierszynastronie}{42}
+\newcommand{\wierszynastronie}{38}
 % The page number in the foot stays inside the printer's safe area.
 \setlength{\footskip}{.35in}
 \AtBeginDocument{\linespread{\fpeval{
@@ -244,17 +246,20 @@
 \tcbuselibrary{skins, breakable}
 
 % --- Type ---------------------------------------------------------------------
-% STIX Two has no accented letters for ancient Greek.
+% XCharter has no accented letters for ancient Greek.
 \directlua{luaotfload.add_fallback("styl-greka",
     {"LibertinusSerif-Regular.otf:mode=node;script=grek;"})}
-\setmainfont{STIXTwoText}[
-    Extension=.otf, UprightFont=*-Regular, ItalicFont=*-Italic,
+% The space between words stretches a quarter more and shrinks a tenth more than
+% the font says: with the wider limits of letter widths set for microtype above
+% this halves the number of hyphenated words, and the lines stay as even.
+\setmainfont{XCharter}[
+    Extension=.otf, UprightFont=*-Roman, ItalicFont=*-Italic,
     BoldFont=*-Bold, BoldItalicFont=*-BoldItalic,
-    Scale=.99, RawFeature={fallback=styl-greka}]
+    Scale=.96, WordSpace={1, 1.25, 1.1}, RawFeature={fallback=styl-greka}]
 \setsansfont{FiraSans}[
     Extension=.otf, UprightFont=*-Regular, ItalicFont=*-Italic,
     BoldFont=*-SemiBold, BoldItalicFont=*-SemiBoldItalic, Scale=.92]
-\setmathfont{STIXTwoMath-Regular.otf}[Scale=.99]
+\setmathfont{XCharter-Math.otf}[Scale=.96]
 \AtBeginDocument{%
     \setlength{\abovedisplayskip}{7pt plus 3pt minus 3pt}%
     \setlength{\belowdisplayskip}{7pt plus 3pt minus 3pt}%
@@ -345,18 +350,29 @@
 \titlespacing*{\section}{0pt}{22pt plus 7pt minus 4pt}{7pt plus 2pt minus 1pt}
 \titleformat{\subsection}{\sffamily\bfseries\raggedright}{\textcolor{zielen}{\thesubsection}}{.6em}{#1}
 \titlespacing*{\subsection}{0pt}{16pt plus 5pt minus 3pt}{4pt plus 2pt minus 1pt}
-\titleformat{\subsubsection}{\sffamily\small\raggedright}{\textcolor{zielen}{\thesubsubsection}}{.6em}{#1}
+% The fourth level is bold: light, it read as a line of text.
+\titleformat{\subsubsection}{\sffamily\bfseries\small\raggedright}{\textcolor{zielen}{\thesubsubsection}}{.6em}{#1}
 \titlespacing*{\subsubsection}{0pt}{12pt plus 4pt minus 2pt}{3pt plus 1pt}
+% A \subsubsection that stands directly under a \section, with no \subsection
+% above it, is a subsection in all but name: it is set and numbered as one, and
+% so are the ones that follow it until the next real \subsection.
+\newif\ifstyl@awans
+\let\styl@subsection\subsection
+\let\styl@subsubsection\subsubsection
+\renewcommand{\subsection}{\global\styl@awansfalse\styl@subsection}
+\renewcommand{\subsubsection}{%
+    \ifnum\c@subsection=\z@ \global\styl@awanstrue\fi
+    \ifstyl@awans \expandafter\styl@subsection \else \expandafter\styl@subsubsection \fi}
 
 % --- Statements: the bar tells what kind of statement it is -------------------
 % solid bar: result; double bar: definition; dotted bar: example;
 % short bar on top: something to do. A theorem stands on the darker tint,
 % a definition or an axiom on the lighter one.
-% The whole head is green, the kind and number bold and the name light, so that
-% the name does not run into the black text that follows it.
+% The whole head is green, the kind and number bold, the name light and in
+% parentheses, so that the name does not run into the text that follows it.
 \newcommand{\nowerodzaje}[2]{%
     \newtheoremstyle{#1}{0pt}{0pt}{\normalfont}{0pt}{\sffamily\bfseries\small\color{#2}}{}{.7em}
-        {\thmname{##1}\thmnumber{ ##2}\thmnote{\enspace\mdseries ##3}}}
+        {\thmname{##1}\thmnumber{ ##2}\thmnote{\enspace\mdseries(##3)}}}
 \nowerodzaje{wynik}{zielen}
 \nowerodzaje{okreslenie}{zielen}
 \nowerodzaje{zadanie}{zielen}

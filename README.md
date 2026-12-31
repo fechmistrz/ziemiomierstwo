@@ -22,7 +22,7 @@ fuks() {
 NE geometry: seen but not revealed by Gauss, and developed in all its glory by Bolyai and Lobachevsky.
 
 ## Wygląd książki
-Jeden styl, podręcznikowy: STIX Two i Fira Sans, a kreski na marginesie mówią, czym jest wypowiedź.
+Jeden styl, podręcznikowy: XCharter (tekst i wzory) i Fira Sans (tytuły), a kreski i tła mówią, czym jest wypowiedź.
 - `src/styl.sty`: cały wygląd. Tam jest jedyna definicja zieleni i liczba wierszy na stronie (`\wierszynastronie`).
 - `src/styl.lua`: to, czego sam TeX nie robi. Powtarza znak we wzorze złamanym między wierszami, wyrównuje dół stron, układa skorowidz po polsku, stawia półpauzy w zakresach stron i lat.
 - `src/skorowidz.ist`: litery nad grupami haseł w skorowidzu.
