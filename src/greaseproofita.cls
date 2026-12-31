@@ -34,6 +34,17 @@
 \RequirePackage{newpxtext}
 
 \RequirePackage[italian]{babel}
+% TeXGyrePagellaX has no Cyrillic and no accented Greek: set both scripts in Libertinus Serif.
+\babelprovide[import, onchar=fonts]{russian}
+\babelprovide[import, onchar=fonts]{greek}
+\babelfont[russian, greek]{rm}[
+    Extension=.otf,
+    UprightFont=*-Regular,
+    ItalicFont=*-Italic,
+    BoldFont=*-Bold,
+    BoldItalicFont=*-BoldItalic,
+    Scale=MatchLowercase,
+]{LibertinusSerif}
 \RequirePackage[utf8]{inputenc}
 
 \RequirePackage{fancyhdr}
